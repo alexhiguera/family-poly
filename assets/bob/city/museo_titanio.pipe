@@ -1,0 +1,18 @@
+# Volumenes curvos propios: petalos retorcidos, galeria-casco y bloques de caliza
+# petalo: seccion en lagrima (proa afilada hacia afuera) que se abre, se inclina y gira al subir
+def _sec(a,b,ang,cx,cy,z,n=32) = [(cx+(a*cos(2*pi*j/n))*cos(ang)-(b*sin(2*pi*j/n)*(0.5-0.5*cos(2*pi*j/n))**0.62*1.25)*sin(ang),cy+(a*cos(2*pi*j/n))*sin(ang)+(b*sin(2*pi*j/n)*(0.5-0.5*cos(2*pi*j/n))**0.62*1.25)*cos(ang),z) for j in range(n)]
+def _petal(a,b,h,x,y,ang,lean,tw,open=0.35) = loft([_sec(a*(0.82+open*(i/12)-0.95*max(0,i/12-0.62)**1.5),b*(0.85+0.30*sin(pi*i/12)-1.1*max(0,i/12-0.6)**1.4),radians(ang+tw*i/12),x+lean*cos(radians(ang))*(i/12)**2,y+lean*sin(radians(ang))*(i/12)**2,h*i/12) for i in range(13)])
+def _corte(p,ang,k,off) = p | bisect(normal=(-k*cos(radians(ang)),-k*sin(radians(ang)),1),offset=off)
+_p1 = _corte(_petal(0.27,0.17,1.02,0.10,0.06,62,0.12,24),62,0.75,0.70)
+_p2 = _corte(_petal(0.27,0.16,0.88,-0.22,0.03,168,0.14,-26),168,0.7,0.60)
+_p3 = _corte(_petal(0.28,0.16,0.84,0.30,-0.06,-22,0.14,24),-22,0.7,0.53)
+_p4 = _corte(_petal(0.24,0.15,0.66,0.02,-0.20,-86,0.10,-20),-86,0.6,0.52)
+_p5 = _corte(_petal(0.27,0.17,0.54,-0.56,0.12,176,0.10,24),176,0.5,0.62)
+_p6 = _corte(_petal(0.24,0.15,0.70,-0.10,0.34,118,0.10,-24),118,0.6,0.66)
+_casco = loft([[(x, y0-0.17*sin(pi*(0.12+0.80*u))*1.0,0),(x,y0-0.19*sin(pi*(0.12+0.80*u)),0.10),(x,y0-0.13*sin(pi*(0.12+0.80*u)),0.24+0.07*sin(pi*u)),(x,y0+0.02,0.29+0.08*sin(pi*u)),(x,y0+0.15*sin(pi*(0.12+0.80*u)),0.22+0.07*sin(pi*u)),(x,y0+0.19*sin(pi*(0.12+0.80*u)),0.10),(x,y0+0.17*sin(pi*(0.12+0.80*u)),0)] for (u,x,y0) in [(i/14,0.32+0.80*i/14,-0.10-0.12*sin(pi*i/14)+0.10*i/14) for i in range(15)]])
+titanio = join(_p1,_p2,_p3,_p4,_p5,_p6,_casco) | smooth(50) | mat("titanio",color="#d3cbbb",metallic=1,roughness=0.27,wear=0)
+caliza = _stone(join(_bx(0.42,0.30,0.30,-0.52,0.42,0,0.006),_bx(0.30,0.36,0.22,-0.88,0.10,0,0.006),_bx(0.36,0.24,0.26,0.50,0.38,0,0.006),_bx(0.2,0.22,0.36,-0.80,0.38,0,0.006),_raw(2.2,1.4,0.02)),"#e6d3a3")
+azul = _paint(_bx(0.24,0.2,0.33,0.82,0.36,0,0.006),"#3f78b5",0.5)
+ventanas = _glass(join(_bx(0.16,0.13,0.62,0.13,-0.20,0,0.004) | rot(0,0,12),_bx(0.13,0.12,0.5,-0.18,-0.21,0,0.004) | rot(0,0,-16),_wy(0.045,0.10,[-0.66,-0.58,-0.50,-0.42],[0.07],0.27),_wx(0.05,0.08,[-0.0,0.09,0.18],[0.07],-1.03),_wy(0.045,0.10,[0.40,0.50,0.60],[0.07],0.26),_wx(0.05,0.10,[0.31,0.41],[0.08,0.2],0.94)),"#4b88a8")
+estanque = _paint(extrude2d([(-0.95,-0.66),(1.05,-0.66),(1.05,-0.46),(0.5,-0.42),(0.1,-0.5),(-0.45,-0.42),(-0.95,-0.5)],0.012,0.026),"#5fb4c9",0.1)
+escalera = _stone(join([_raw(0.26,0.045,0.014+0.014*i,-0.88,-0.325+0.044*i) for i in range(6)]),"#f3e8cc")

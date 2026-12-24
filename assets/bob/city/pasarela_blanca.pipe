@@ -1,0 +1,7 @@
+# Arco inclinado y tablero curvo; luz 1,6 en X
+_N=20
+_dk=[(-0.8+1.6*i/_N, 0.16*(1-(2*i/_N-1)**2)-0.06, 0.17+0.05*(1-(2*i/_N-1)**2)) for i in range(_N+1)]
+_ar=[(-0.74+1.48*i/_N, 0.13-0.30*(1-(2*i/_N-1)**2)*0.75, 0.10+0.62*(1-(2*i/_N-1)**2)) for i in range(_N+1)]
+blanco = _paint(join([tube(_ar,r=0.022,segs=8),sweep(rect2d(0.024,0.026),[(p[0],p[1]-0.082,p[2]-0.012) for p in _dk]),sweep(rect2d(0.024,0.026),[(p[0],p[1]+0.082,p[2]-0.012) for p in _dk])]+[_bar((p[0],p[1]-0.085,p[2]-0.018),(p[0],p[1]+0.085,p[2]-0.018),0.007,5) for p in [_dk[i] for i in range(1,_N)]]+[_bx(0.10,0.34,0.19,s*0.80,0.02,0,0.012) for s in (-1,1)]+[_bar((s*0.74,0.13,0.12),(s*0.80,0.10,0.0),0.03,8) for s in (-1,1)]),"#ffffff",0.35)
+suelo = _glass(sweep(rect2d(0.15,0.010),_dk),"#7fc7b8") | mat("vidrio_suelo",color="#8fd0c0",roughness=0.2,wear=0)
+cables = _metal(join([_bar(_ar[i],(_dk[i][0],_dk[i][1]+s*0.08,_dk[i][2]),0.0028,4) for i in range(2,_N-1) for s in (-1,1)]+[tube([(p[0],p[1]+s*0.082,p[2]+0.055) for p in _dk],r=0.004,segs=5) for s in (-1,1)]),"#eef2f5",0.3)

@@ -1,0 +1,6 @@
+# Quiosco de musica octogonal
+base = _stone(join(cyl(0.24,0.06,z0=0,segs=8),cyl(0.255,0.014,z0=0.055,segs=8),_raw(0.12,0.05,0.022,0,-0.265),_raw(0.12,0.05,0.044,0,-0.24)),"#e8dcc0")
+_a=[22.5+45*i for i in range(8)]
+hierro = _paint(join([_col(0.0085,0.23,0.21*cos(radians(a)),0.21*sin(radians(a)),0.06,6) for a in _a]+[_bar((0.21*cos(radians(a)),0.21*sin(radians(a)),z),(0.21*cos(radians(a+45)),0.21*sin(radians(a+45)),z),r,4) for a in _a if a!=247.5 for (z,r) in ((0.13,0.005),(0.095,0.003))]+[_bar((0.21*cos(radians(a)),0.21*sin(radians(a)),0.28),(0.21*cos(radians(a+45)),0.21*sin(radians(a+45)),0.28),0.010,4) for a in _a]),"#2d6b57",0.5)
+tejado = _paint(join(revolve([(0,0.17),(0.02,0.15),(0.05,0.105),(0.12,0.06),(0.215,0.028),(0.27,0),(0.262,-0.012),(0,-0.012)],segs=8) | move(0,0,0.30)),"#c7473a",0.5)
+remate = _metal(join(sphere(0.02,segs=10,rings=6) | move(0,0,0.485),_col(0.004,0.05,0,0,0.49,6),torus(0.236,0.006,segs=8,rings=5) | move(0,0,0.312)),"#e2b04c",0.3)

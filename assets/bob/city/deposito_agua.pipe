@@ -1,0 +1,8 @@
+# Deposito elevado de la compania de aguas
+patas = _paint(join([_bar((0.20*cos(radians(a)),0.20*sin(radians(a)),0.03),(0.15*cos(radians(a)),0.15*sin(radians(a)),0.46),0.014,6) for a in range(0,360,60)]+[_bar((0.185*cos(radians(a)),0.185*sin(radians(a)),0.16),(0.165*cos(radians(a+60)),0.165*sin(radians(a+60)),0.33),0.006,4) for a in range(0,360,60)]+[_bar((0.165*cos(radians(a)),0.165*sin(radians(a)),0.33),(0.165*cos(radians(a+60)),0.165*sin(radians(a+60)),0.33),0.007,4) for a in range(0,360,60)]+[_col(0.022,0.44,0,0,0.02,10)]),"#e9eef0",0.5)
+tanque = _paint(revolve([(0,0.40),(0.08,0.41),(0.17,0.455),(0.215,0.52),(0.215,0.70),(0,0.70)],segs=28),"#3f9fc9",0.4)
+tejado = _paint(revolve([(0,0.86),(0.012,0.855),(0.02,0.825),(0.235,0.705),(0.235,0.69),(0,0.69)],segs=28),"#e8604c",0.5)
+aros = _paint(join(torus(0.216,0.007,segs=28,rings=5) | move(0,0,0.54),torus(0.216,0.007,segs=28,rings=5) | move(0,0,0.665)),"#f5f7f7",0.4)
+gota = _paint(join(revolve([(0,0.062),(0.012,0.038),(0.026,0.012),(0.030,-0.006),(0.022,-0.026),(0,-0.034)],segs=14) | scale(1,0.35,1) | move(0,-0.216,0.592)),"#ffffff",0.3)
+base = _stone(join(cyl(0.27,0.03,z0=0,segs=24),_bx(0.14,0.11,0.12,0.0,-0.20,0.02)),"#d9cfb8")
+detalles = _paint(join(_raw(0.045,0.012,0.08,0,-0.255,0.03),_raw(0.16,0.13,0.014,0,-0.20,0.14)),"#2c5f86")

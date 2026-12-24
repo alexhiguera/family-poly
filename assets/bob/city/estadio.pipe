@@ -1,0 +1,14 @@
+# Campo con grada roja, anillo de cubierta y piel de lamas blancas
+def _rr(w,h,r) = rect2d(w,h,r=r,segs=5)
+_n=7
+cesped = _paint(extrude2d(rect2d(0.80,0.54),0,0.03),"#3fa34d",0.9)
+franjas = _paint(join([_raw(0.08,0.52,0.004,-0.32+0.16*i,0,0.03) for i in range(5)]),"#58bd62",0.9)
+lineas = _paint(join(extrude2d([rect2d(0.70,0.45),rect2d(0.688,0.438)],0.034,0.037),_raw(0.006,0.438,0.003,0,0,0.034),extrude2d([circle2d(0.07,segs=24),circle2d(0.064,segs=24)],0.034,0.037),extrude2d([rect2d(0.10,0.24,at=(-0.297,0)),rect2d(0.09,0.23,at=(-0.297,0))],0.034,0.037),extrude2d([rect2d(0.10,0.24,at=(0.297,0)),rect2d(0.09,0.23,at=(0.297,0))],0.034,0.037)),"#ffffff",0.8)
+gradas = _paint(join([extrude2d([_rr(1.42,1.22,0.22),_rr(0.86+0.072*i,0.60+0.075*i,0.05+0.02*i)],0.0 if i==0 else 0.04+0.036*(i-1),0.04+0.036*i) for i in range(_n)]),"#c8322f",0.7)
+pasillos = _paint(join([extrude2d([_rr(0.93+0.144*i,0.675+0.15*i,0.07+0.04*i),_rr(0.918+0.144*i,0.663+0.15*i,0.066+0.04*i)],0.076+0.072*i,0.088+0.072*i) for i in range(3)]),"#f5f1ea")
+cubierta = _paint(join(extrude2d([_rr(1.52,1.32,0.26),_rr(1.22,0.98,0.18)],0.375,0.395),extrude2d([_rr(1.24,1.00,0.19),_rr(1.20,0.96,0.18)],0.37,0.405),extrude2d([_rr(1.54,1.34,0.27),_rr(1.50,1.30,0.25)],0.37,0.415)),"#fbfbf8",0.4)
+fachada = _glass(extrude2d([_rr(1.46,1.26,0.24),_rr(1.42,1.22,0.22)],0.0,0.375),"#6d8ea6")
+_P=[((-0.49+0.98*(i+0.5)/20,-0.655),0) for i in range(20)]+[((-0.49+0.98*(i+0.5)/20,0.655),0) for i in range(20)]+[((-0.755,-0.39+0.78*(i+0.5)/16),90) for i in range(16)]+[((0.755,-0.39+0.78*(i+0.5)/16),90) for i in range(16)]+[((sx*(0.49+0.262*cos(radians(a))),sy*(0.39+0.262*sin(radians(a)))),sx*sy*(a-90)) for sx in (-1,1) for sy in (-1,1) for a in (9,27,45,63,81)]
+lamas = _paint(join([box(0.034,0.007,0.325,z0=0.048) | rot(0,0,a+38) | move(p[0],p[1],0) for (p,a) in _P]),"#ffffff",0.45)
+base = _stone(join(extrude2d(_rr(1.6,1.4,0.28),-0.0,0.012),extrude2d([_rr(1.52,1.32,0.26),_rr(1.44,1.24,0.23)],0.0,0.05)),"#d8d3c8")
+postes = _metal(join([_col(0.006,0.12,x,y,0.39,6) for x in (-0.64,0.64) for y in (-0.54,0.54)]+[_raw(0.09,0.02,0.045,x,y,0.50) for x in (-0.64,0.64) for y in (-0.54,0.54)]),"#e7edf2",0.4)

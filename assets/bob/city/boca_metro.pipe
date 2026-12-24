@@ -1,0 +1,13 @@
+# Entrada de metro: tubo de cristal curvo con costillas de acero
+_P=[(-0.16,0.075),(-0.05,0.10),(0.07,0.17),(0.19,0.265)]
+_s=[(0.17*cos(pi*i/12),0.21*sin(pi*i/12)) for i in range(13)]
+def _aro(y,k,t,g) = extrude2d([(p[0]*k*g,p[1]*k*g) for p in _s]+[(p[0]*k,p[1]*k) for p in reversed(_s)] if false else [(p[0]*k*g,p[1]*k*g) for p in _s]+[(0.17*k*cos(pi-pi*i/12),0.21*k*sin(pi-pi*i/12)) for i in range(13)],-t/2,t/2) | rot(90,0,0) | move(0,y,0.02)
+_ys=[-0.24+0.075*i for i in range(7)]
+def _kk(y) = 1.0-0.55*((y+0.24)/0.48)**1.6
+ventanas = _glass(loft([[(0.17*_kk(y)*cos(pi*i/12),y,0.02+0.21*_kk(y)*sin(pi*i/12)) for i in range(13)]+[(0.17*0.95*_kk(y)*cos(pi-pi*i/12),y,0.02+0.21*0.95*_kk(y)*sin(pi-pi*i/12)) for i in range(13)] for y in linspace(-0.24,0.24,9)]),"#a9d6df")
+acero = _metal(join([_aro(y,_kk(y),0.012,1.05) for y in _ys]+[tube([(0.172*_kk(y)*cos(a),y,0.02+0.214*_kk(y)*sin(a)) for y in linspace(-0.24,0.24,7)],r=0.005,segs=5) for a in (pi/4,pi/2,3*pi/4)]),"#d9dfe3",0.3)
+suelo = _stone(join(_raw(0.42,0.56,0.018),_raw(0.03,0.5,0.045,-0.165,0,0),_raw(0.03,0.5,0.045,0.165,0,0)),"#c9c6bf")
+hueco = _paint(join(_raw(0.27,0.42,0.006,0,0.02,0.018),_arcw(0.15,0.10,0.02) | move(0,0.235,0.02)),"#20262c",0.9)
+peldanos = _stone(join([_raw(0.27,0.03,0.010,0,-0.22+0.045*i,0.034-0.003*i) for i in range(4)]),"#e6e2d8")
+senal = _paint(join(_col(0.006,0.27,0.215,-0.24,0,6),cyl(0.045,0.014,axis=y,segs=20) | move(0.215,-0.24,0.30)),"#e0452f",0.4)
+senal_m = _paint(join([_raw(0.009,0.004,0.036,0.215+dx,-0.249,0.282) for dx in (-0.018,0.018)]+[_bar((0.215+s*0.018,-0.249,0.314),(0.215,-0.249,0.296),0.0045,4) for s in (-1,1)]),"#ffffff",0.4)

@@ -1,0 +1,9 @@
+# Planta triangular de lados curvos que se afina hacia arriba
+_H=2.12
+def _k(z) = 1-0.30*(z/_H)**1.7
+def _t(s,r=0.07) = regpoly2d(3,0.40*s,rot=90) | fillet2d(r*s,segs=4)
+ventanas = _glass(loft([(z,_t(_k(z))) for z in linspace(0,_H,9)],segs=36),"#3a86a8")
+forjados = _paint(join([extrude2d(_t(_k(z)*1.018),z,z+0.012) for z in linspace(0.16,_H-0.1,22)]+[extrude2d(_t(_k(_H)*1.03),_H-0.012,_H+0.012),extrude2d(_t(1.05),0,0.03)]),"#e9f1f4",0.35)
+aristas = _metal(join([tube([(0.352*_k(z)*cos(radians(a)),0.352*_k(z)*sin(radians(a)),z) for z in linspace(0,_H+0.06,8)],r=0.012,segs=6) for a in (90,210,330)]),"#dfe7ec",0.3)
+entrada = _paint(join(_bx(0.44,0.13,0.016,0,-0.25,0.12,0.004),_col(0.007,0.12,-0.18,-0.29,0,8),_col(0.007,0.12,0.18,-0.29,0,8),_col(0.007,0.12,0.0,-0.30,0,8)),"#f2f2ee",0.5)
+helipuerto = _paint(cyl(0.13,0.03,z0=_H+0.012,segs=24),"#51606c",0.6)
