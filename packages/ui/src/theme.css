@@ -1,0 +1,481 @@
+@import "@fontsource/fredoka/latin-500.css";
+@import "@fontsource/fredoka/latin-600.css";
+@import "@fontsource/fredoka/latin-700.css";
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-800.css";
+
+/* Paleta: la ría de noche, crema de papel, rojo txapela y oro de moneda. */
+:root {
+  --ria-950: #06222b;
+  --ria-900: #0b303b;
+  --ria-800: #114352;
+  --ria-700: #1a5a6c;
+  --ria-500: #2f8597;
+  --ria-200: #b5dbe1;
+  --crema: #fff7e4;
+  --crema-2: #f8e8c4;
+  --crema-3: #e6cf9f;
+  --tinta: #17323b;
+  --tinta-2: #56707a;
+  --rojo: #d8293f;
+  --rojo-osc: #9c1730;
+  --oro: #ffc23c;
+  --oro-osc: #d98a10;
+  --verde: #2fa266;
+  --verde-osc: #1c7347;
+  --display: "Fredoka", "Trebuchet MS", sans-serif;
+  --text: "Nunito", system-ui, sans-serif;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgb(3 20 26 / 0.35);
+  font-family: var(--text);
+  font-weight: 600;
+  color: var(--tinta);
+  background: var(--ria-900);
+  -webkit-tap-highlight-color: transparent;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--oro);
+  outline-offset: 3px;
+}
+.icon {
+  flex: none;
+  display: block;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Botones de juguete: canto inferior que se hunde al pulsar. */
+.btn {
+  --face: var(--crema);
+  --edge: var(--crema-3);
+  --label: var(--tinta);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0.6em 1.2em;
+  border: 0;
+  border-radius: 16px;
+  background: var(--face);
+  color: var(--label);
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.45),
+    0 5px 0 var(--edge),
+    0 9px 16px rgb(3 20 26 / 0.28);
+  transition:
+    transform 90ms,
+    box-shadow 90ms,
+    filter 160ms;
+  user-select: none;
+}
+.btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.3),
+    0 1px 0 var(--edge),
+    0 3px 6px rgb(3 20 26 / 0.28);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.75);
+  opacity: 0.55;
+}
+.btn-gold {
+  --face: linear-gradient(#ffd566, #ffb627);
+  --edge: #c47a0c;
+  --label: #4d2c00;
+}
+.btn-red {
+  --face: linear-gradient(#ee4a58, #cf2239);
+  --edge: #8a1229;
+  --label: #fff;
+}
+.btn-green {
+  --face: linear-gradient(#43bd7c, #2a955c);
+  --edge: #17623b;
+  --label: #fff;
+}
+.btn-ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  padding: 0.5em;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgb(127 160 170 / 0.2);
+}
+.btn-ghost:active:not(:disabled) {
+  box-shadow: none;
+}
+.btn-sm {
+  font-size: 0.9rem;
+}
+.btn-lg {
+  font-size: 1.25rem;
+  min-height: 56px;
+}
+.btn-xl {
+  font-size: 1.6rem;
+  min-height: 74px;
+  border-radius: 22px;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, color-mix(in oklab, var(--pc), white 45%), var(--pc) 75%);
+  box-shadow:
+    inset 0 0 0 3px rgb(255 255 255 / 0.55),
+    0 3px 8px rgb(3 20 26 / 0.35);
+}
+.token-img {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgb(3 20 26 / 0.35));
+}
+.avatar .token-img {
+  transform: scale(1.02) translateY(-5%);
+}
+.token-empty {
+  display: inline-block;
+  border-radius: 50%;
+  border: 3px dashed currentColor;
+  opacity: 0.35;
+}
+
+.money {
+  font-family: var(--display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 300ms;
+}
+.money small {
+  margin-left: 0.18em;
+  font-size: 0.7em;
+}
+.money.up {
+  color: var(--money-up, var(--verde));
+}
+.money.down {
+  color: var(--money-down, var(--rojo));
+}
+
+.buildings {
+  display: inline-flex;
+  gap: 2px;
+}
+.buildings i {
+  width: 0.7em;
+  height: 0.7em;
+  background: var(--verde);
+  clip-path: polygon(50% 0, 100% 42%, 100% 100%, 0 100%, 0 42%);
+}
+.buildings .b-hotel {
+  width: 1.15em;
+  background: var(--rojo);
+}
+
+.deed {
+  position: relative;
+  display: grid;
+  gap: 0.6em;
+  width: 100%;
+  padding: 0.7em;
+  border-radius: 1em;
+  background: var(--crema);
+  color: var(--tinta);
+  box-shadow: var(--shadow);
+}
+.deed header {
+  padding: 0.65em 0.9em 0.75em;
+  border-radius: 0.65em;
+  background: var(--gc);
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+.deed header small {
+  font-size: 0.78em;
+}
+.deed h3 {
+  font-size: 1.45em;
+}
+.deed-blurb {
+  text-align: center;
+  color: var(--tinta-2);
+  line-height: 1.3;
+}
+.deed dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.2em 0.55em;
+  border-radius: 0.45em;
+}
+.deed dl > .on {
+  background: var(--oro);
+}
+.deed dd {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.deed footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25em 1em;
+  padding: 0.6em 0.55em 0.1em;
+  border-top: 2px dashed var(--crema-3);
+  font-size: 0.92em;
+}
+.deed footer b {
+  font-weight: 800;
+}
+.deed-owner {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.25em 0.7em;
+  border-radius: 0.6em;
+  background: color-mix(in oklab, var(--pc), white 65%);
+  font-weight: 800;
+}
+.deed-owner .buildings {
+  margin-left: auto;
+}
+.deed.is-mortgaged dl {
+  opacity: 0.35;
+}
+.deed-stamp {
+  position: absolute;
+  inset: 48% auto auto 50%;
+  translate: -50% -50%;
+  rotate: -14deg;
+  padding: 0.15em 0.6em;
+  border: 4px solid var(--rojo);
+  border-radius: 0.4em;
+  background: rgb(255 247 228 / 0.85);
+  color: var(--rojo);
+  font-family: var(--display);
+  font-size: 1.35em;
+}
+
+.pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.pips i {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+}
+.pips i.full {
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 0 0 1.5px var(--oro);
+}
+.pips b {
+  width: 9px;
+  height: 13px;
+  border-radius: 2.5px;
+  background: var(--gc);
+  opacity: 0.2;
+}
+.pips b.on {
+  opacity: 1;
+}
+.pips b.half {
+  background: repeating-linear-gradient(135deg, var(--gc) 0 2px, transparent 2px 4px);
+}
+
+.dice-pair {
+  display: inline-flex;
+  gap: calc(var(--die, 72px) * 0.38);
+  perspective: calc(var(--die, 72px) * 9);
+}
+.die {
+  position: relative;
+  display: block;
+  width: var(--die, 72px);
+  height: var(--die, 72px);
+  transform-style: preserve-3d;
+}
+.die-cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.die-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  padding: 14%;
+  border-radius: 20%;
+  background: radial-gradient(circle at 35% 30%, #fffef9, #f0e3c6);
+  box-shadow: inset 0 0 calc(var(--die, 72px) * 0.12) rgb(150 110 40 / 0.35);
+}
+.die-face .pip {
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #47606a, #12262d);
+}
+.die-face.f1 .pip {
+  width: 115%;
+  background: radial-gradient(circle at 35% 30%, #f2616c, #b91c36);
+}
+.f1 {
+  transform: translateZ(calc(var(--die, 72px) / 2));
+}
+.f6 {
+  transform: rotateY(180deg) translateZ(calc(var(--die, 72px) / 2));
+}
+.f2 {
+  transform: rotateX(90deg) translateZ(calc(var(--die, 72px) / 2));
+}
+.f5 {
+  transform: rotateX(-90deg) translateZ(calc(var(--die, 72px) / 2));
+}
+.f3 {
+  transform: rotateY(90deg) translateZ(calc(var(--die, 72px) / 2));
+}
+.f4 {
+  transform: rotateY(-90deg) translateZ(calc(var(--die, 72px) / 2));
+}
+
+.timer {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.timer svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+.timer circle {
+  fill: none;
+  stroke: rgb(127 160 170 / 0.35);
+  stroke-width: 5;
+}
+.timer .arc {
+  stroke: var(--oro);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 200ms linear;
+}
+.timer.hurry .arc {
+  stroke: var(--rojo);
+}
+.timer.hurry b {
+  color: var(--rojo);
+}
+
+.modal {
+  width: min(560px, 94vw);
+  max-height: 90dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--crema);
+  color: var(--tinta);
+  box-shadow: 0 30px 80px rgb(3 20 26 / 0.6);
+}
+.modal.wide {
+  width: min(1060px, 94vw);
+}
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+  animation: modal-in 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.modal::backdrop {
+  background: rgb(5 27 34 / 0.68);
+}
+.modal > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1rem 0.6rem 1.6rem;
+}
+.modal-body {
+  overflow: auto;
+  padding: 0.4rem 1.6rem 1.6rem;
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
