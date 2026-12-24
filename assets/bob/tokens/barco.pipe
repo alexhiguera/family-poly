@@ -1,0 +1,21 @@
+# Velero de tres velas, proa a +X para que la silueta sea legible de frente
+_sec = [(-1,0.058,0.330,0.215),(-0.85,0.078,0.312,0.165),(-0.55,0.092,0.285,0.125),(-0.1,0.098,0.268,0.112),(0.35,0.088,0.268,0.116),(0.7,0.056,0.285,0.140),(0.92,0.022,0.312,0.185),(1.0,0.006,0.325,0.225)]
+def secc(t,w,zt,zb) = [(t*0.225,w*cos(a),zt+(zt-zb)*sin(a)) for a in [radians(-180+15*i) for i in range(13)]]
+_casco = loft([secc(t,w,zt,zb) for (t,w,zt,zb) in _sec]) | smooth(50)
+casco = _casco | bronce()
+_borda = join([tube(spline([(t*0.225,s*w*1.01,zt+0.006) for (t,w,zt,zb) in _sec],n=4),r=0.0085,segs=10) for s in (-1,1)]+[tube(spline([(t*0.224,s*(w*0.93+0.004),zt-(zt-zb)*0.36) for (t,w,zt,zb) in _sec],n=4),r=0.0055,segs=8) for s in (-1,1)])
+_baup = tube([(0.195,0,0.318),(0.285,0,0.372)],r=[0.010,0.005],segs=10)
+_popa = box(0.075,0.115,0.050,at=(-0.180,0,0.348)) | bevel(all,0.010,segs=2)
+_palos = join([tube([(x,0,0.25),(x,0,z)],r=[0.0105,0.006],segs=12) for (x,z) in [(-0.125,0.615),(0.015,0.735),(0.140,0.620)]])
+_ver = join([tube([(x,-w,z),(x,w,z)],r=0.006,segs=8) for (x,w,z) in [(-0.125,0.082,0.580),(-0.125,0.105,0.420),(0.015,0.075,0.700),(0.015,0.105,0.570),(0.015,0.125,0.395),(0.140,0.075,0.585),(0.140,0.100,0.425)]])
+_ojos = join([torus(0.010,0.0035,segs=16,rings=8) | rot(90,0,0) | move(x,s*(0.092-0.30*(x+0.02)**2-0.003),0.215) for x in (-0.12,-0.06,0.0,0.06) for s in (-1,1)])
+aparejo = join(_borda,_baup,_palos,_ver,_popa,_ojos) | oro()
+def vela(x,z0,z1,w0,w1,b) = sheet(rows=[[(x+0.006+b*sin(pi*u/8)*sin(pi*(0.12+0.80*v/8)),(w0+(w1-w0)*v/8)*(u/4-1),z0+(z1-z0)*v/8) for u in range(9)] for v in range(9)],t=0.007) | smooth(60)
+_velas = join(vela(-0.125,0.425,0.575,0.098,0.076,0.055),vela(0.015,0.400,0.560,0.118,0.098,0.065),vela(0.015,0.577,0.695,0.097,0.070,0.05),vela(0.140,0.430,0.580,0.094,0.070,0.055))
+_foque = sheet(rows=[[(0.150+0.130*u/6*(1-v/6)+0.0*v,0.030*sin(pi*u/6)*(1-v/6)+0.004,0.375+0.210*v/6-0.012*u/6*(1-v/6)) for u in range(7)] for v in range(6)],t=0.006) | smooth(60)
+velas = join(_velas) | plata()
+_band = extrude2d([(0,0),(-0.075,0.012),(-0.062,0.022),(-0.075,0.034),(0,0.040)],-0.003,0.003) | rot(90,0,0) | move(0.012,0,0.733)
+bandera = _band | cobre()
+_cresta = tube(spline([(0.120,0,0.080),(0.190,0,0.095),(0.215,0,0.135),(0.192,0,0.160),(0.176,0,0.142)],n=5),r=[0.034-0.0014*i for i in range(21)],segs=14,cap="round") | scale(1,1.9,1)
+olas = join([_cresta | rot(0,0,18+36*i) for i in range(10)]+[cyl(0.175,0.08,segs=48,at=(0,0,0.108))]) | acero()
+peana = _peana | bronce()

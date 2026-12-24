@@ -1,0 +1,13 @@
+# Peana, metales y ayudas comunes a las 16 fichas. Frente a -Y, base en z=0, plano de apoyo de la figura en z=0.075.
+_peana = revolve([(0,0),(0.276,0),(0.284,0.004),(0.288,0.011),(0.288,0.019),(0.284,0.026),(0.274,0.031),(0.263,0.036),(0.256,0.044),(0.254,0.053),(0.258,0.058),(0.260,0.063),(0.258,0.069),(0.252,0.074),(0.243,0.076),(0,0.076)],segs=72)
+def ell(rx,ry,rz,x=0,y=0,z=0,n=36) = sphere(1,segs=n) | scale(rx,ry,rz) | move(x,y,z)
+def plata(p) = p | mat("plata",color=(0.90,0.91,0.93),metallic=1,roughness=0.17)
+def oro(p) = p | mat("oro",color=(0.96,0.76,0.36),metallic=1,roughness=0.18)
+def bronce(p) = p | mat("bronce",color=(0.66,0.45,0.26),metallic=1,roughness=0.27)
+def cobre(p) = p | mat("cobre",color=(0.88,0.52,0.36),metallic=1,roughness=0.2)
+def acero(p) = p | mat("acero",color=(0.62,0.66,0.71),metallic=1,roughness=0.25)
+def oscuro(p) = p | mat("hierro",color=(0.25,0.26,0.29),metallic=1,roughness=0.33)
+def viejo(p) = p | mat("viejo",color=(0.55,0.50,0.40),metallic=1,roughness=0.38)
+_v = 0.0085
+camera((0.95,-1.75,1.0),(0,0,0.37),fov=28)
+render(size=(480,480),spp=24)
