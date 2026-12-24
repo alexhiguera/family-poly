@@ -11,3 +11,5 @@ def viejo(p) = p | mat("viejo",color=(0.55,0.50,0.40),metallic=1,roughness=0.38)
 _v = 0.0085
 camera((0.95,-1.75,1.0),(0,0,0.37),fov=28)
 render(size=(480,480),spp=24)
+def _onda(r,z,f,n=8,amp=0.07) = [(r*(1+amp*cos(n*a+f))*cos(a),r*(1+amp*cos(n*a+f))*sin(a),z) for a in [2*pi*i/96 for i in range(96)]]
+_agua = loft([[(0,0,0.070)],_onda(0.232,0.070,0),_onda(0.236,0.082,0.1),_onda(0.226,0.096,0.5),_onda(0.205,0.106,1.1),_onda(0.190,0.110,1.6),_onda(0.182,0.122,2.0),_onda(0.166,0.136,2.6,8,0.09),_onda(0.140,0.142,3.0,8,0.09),[(0,0,0.142)]]) | smooth(70)

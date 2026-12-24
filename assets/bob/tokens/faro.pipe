@@ -15,7 +15,7 @@ def vent(z,a) = join(box(0.030,0.03,0.045) | bevel(all,0.004), cyl(0.015,0.03,ax
 _puerta = join(box(0.056,0.04,0.075,at=(0,-0.106,0.140)),cyl(0.028,0.04,axis=y,segs=28,at=(0,-0.106,0.178)))
 ventanas = join(vent(0.268,14),vent(0.392,-16),vent(0.268,140),vent(0.392,200),_puerta) | oscuro()
 _roca = join([icosphere(r,2) | deform(noise,amount=r*0.30,scale=9,seed=k) | scale(1,1,0.62) | move(x,y,z) for (k,x,y,z,r) in [(1,0.10,-0.10,0.095,0.075),(2,-0.12,-0.07,0.095,0.080),(3,0.0,0.13,0.095,0.085),(4,0.14,0.05,0.092,0.070),(5,-0.13,0.08,0.090,0.066),(6,0.0,-0.02,0.085,0.120),(7,-0.045,-0.165,0.085,0.045),(8,0.17,-0.03,0.085,0.045)]])
-rocas = _roca | flat() | viejo()
+rocas = _roca | flat() | oscuro()
 _casita = join(box(0.085,0.075,0.07,at=(0.125,0.045,0.150)) | bevel(vertical,0.004))
 _tej = extrude2d([(-0.052,0),(0.052,0),(0,0.042)],-0.046,0.046) | rot(90,0,0) | move(0.125,0.045,0.184)
 casita = _casita | plata()

@@ -16,6 +16,5 @@ _foque = sheet(rows=[[(0.150+0.130*u/6*(1-v/6)+0.0*v,0.030*sin(pi*u/6)*(1-v/6)+0
 velas = join(_velas) | plata()
 _band = extrude2d([(0,0),(-0.075,0.012),(-0.062,0.022),(-0.075,0.034),(0,0.040)],-0.003,0.003) | rot(90,0,0) | move(0.012,0,0.733)
 bandera = _band | cobre()
-_cresta = tube(spline([(0.120,0,0.080),(0.190,0,0.095),(0.215,0,0.135),(0.192,0,0.160),(0.176,0,0.142)],n=5),r=[0.034-0.0014*i for i in range(21)],segs=14,cap="round") | scale(1,1.9,1)
-olas = join([_cresta | rot(0,0,18+36*i) for i in range(10)]+[cyl(0.175,0.08,segs=48,at=(0,0,0.108))]) | acero()
+agua_ = _agua | scale(1,1,1.4) | move(0,0,-0.03) | acero()
 peana = _peana | bronce()
