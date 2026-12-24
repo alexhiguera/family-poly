@@ -2,7 +2,7 @@ import { expect, test } from './mesa.ts';
 
 test('cambiar entre 3D y 2D a mitad de partida no pierde nada', async ({ table }) => {
   // Aquí el 3D se dibuja por software: se prueba que funciona, no su velocidad.
-  await table.settings({ view: '3d', quality: 'bajo', autoQuality: false, muted: true });
+  await table.settings({ view: '3d', quality: 'bajo', autoQuality: false, christmas: 'si', muted: true });
   await table.tv.setViewportSize({ width: 960, height: 540 });
   const { tv } = table;
   await table.create();

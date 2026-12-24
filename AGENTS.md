@@ -29,6 +29,11 @@ Commits pequeños en `main`. Repositorio remoto privado. Nunca subir secretos, `
 - Bob 1.3 en `~/.local/bin/bob` (binario oficial con checksum verificado). `bob spec all` = referencia del lenguaje.
 - Comprobaciones lentas: dividir y ejecutar en paralelo.
 
+## Pruebas y entrega
+
+- `npm run test:e2e` tarda 1,5 min y ocupa mucha CPU: ejecutarla sola. `npm run package` prepara `release/Family Poly`.
+- Los móviles no llegan a un servidor dentro de WSL; para jugar de verdad se usa el paquete desde Windows.
+
 ## Convenciones de modelos 3D
 
 - Fuente `assets/bob/<categoria>/<nombre>.pipe` → `assets/models/<categoria>/<nombre>.glb` mediante `npm run models`.

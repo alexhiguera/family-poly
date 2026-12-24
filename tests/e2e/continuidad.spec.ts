@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './mesa.ts';
 
-test.beforeEach(({ table }) => table.settings({ view: '2d', muted: true }));
+test.beforeEach(({ table }) => table.settings({ view: '2d', christmas: 'no', muted: true }));
 
 test('un móvil recarga, pierde la red y vuelve a su sitio', async ({ table }) => {
   await table.create();

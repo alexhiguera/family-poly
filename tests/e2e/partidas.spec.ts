@@ -2,7 +2,7 @@ import { expect, test } from './mesa.ts';
 
 for (const n of [2, 3, 4, 5, 6])
   test(`partida con ${n} móviles`, async ({ table }) => {
-    await table.settings({ view: '2d', muted: true });
+    await table.settings({ view: '2d', christmas: 'no', muted: true });
     await table.create();
     await table.join(n);
     await table.begin();
@@ -11,7 +11,7 @@ for (const n of [2, 3, 4, 5, 6])
   });
 
 test('partida rápida hasta la victoria', async ({ table }) => {
-  await table.settings({ view: '2d', muted: true });
+  await table.settings({ view: '2d', christmas: 'no', muted: true });
   await table.create(async (tv) => {
     await tv.getByRole('radio', { name: '1.000' }).click();
     await tv.getByRole('radio', { name: '4', exact: true }).click();
