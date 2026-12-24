@@ -190,7 +190,7 @@ function OwnerPlates() {
       scales.current[i] = now;
       const [x, z] = onTile(id, 0, 0.8 + RIM / 2 + 0.01);
       const { out } = tilePose(id);
-      work.p.set(x, TOP + 0.03, z);
+      work.p.set(x, now < 0.01 ? -0.3 : TOP + 0.03, z);
       // Nunca escala cero: daría normales nulas y píxeles no válidos.
       const long = Math.max(0.002, 0.92 * now);
       work.s.set(out[0] === 0 ? long : 0.19, Math.max(0.002, 0.1 * now), out[0] === 0 ? 0.19 : long);
@@ -303,7 +303,7 @@ function Mortgages() {
           <meshBasicMaterial color="#1b2f37" transparent opacity={0.58} depthWrite={false} />
         </mesh>
         <mesh position-z={0.004} rotation-z={0.5}>
-          <planeGeometry args={[Math.min(w, d) * 1.05, 0.09]} />
+          <planeGeometry args={[Math.min(w, d) * 0.9, 0.05]} />
           <meshBasicMaterial color="#e23a4b" transparent opacity={0.92} depthWrite={false} />
         </mesh>
       </group>

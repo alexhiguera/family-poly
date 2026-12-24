@@ -1,5 +1,6 @@
 /** «1500» → «1.500 €». Agrupa siempre, también con cuatro cifras. */
-export const euros = (n: number): string => `${number(n)} €`;
+/** Con espacio fijo para que la cifra y el símbolo no se separen. */
+export const euros = (n: number): string => `${number(n)}\u00a0€`;
 export const number = (n: number): string => String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 export function duration(ms: number): string {
