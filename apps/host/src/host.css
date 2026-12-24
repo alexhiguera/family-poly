@@ -163,7 +163,11 @@ body,
 
 .sheet {
   position: fixed;
-  inset: 4vh 6vw;
+  inset: 0 6vw;
+  height: fit-content;
+  min-height: min(60vh, 40rem);
+  max-height: 92vh;
+  margin: auto;
   display: flex;
   flex-direction: column;
   border-radius: 2rem;
@@ -320,11 +324,39 @@ body,
   font-weight: 800;
 }
 .slider input {
-  accent-color: var(--rojo);
-  height: 1.8rem;
+  appearance: none;
+  height: 0.6rem;
+  border-radius: 1rem;
+  background: linear-gradient(to right, var(--rojo) var(--at), rgb(10 40 50 / 0.16) var(--at));
+  cursor: pointer;
+}
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0.22rem solid #fff;
+  border-radius: 50%;
+  background: var(--rojo);
+  box-shadow: 0 0.15rem 0.5rem rgb(3 20 26 / 0.35);
+}
+.slider input::-moz-range-thumb {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 0.22rem solid #fff;
+  border-radius: 50%;
+  background: var(--rojo);
 }
 .slider output {
   text-align: right;
+}
+.keys {
+  line-height: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+}
+.keys span {
+  white-space: nowrap;
 }
 kbd {
   padding: 0.1em 0.5em;
@@ -332,9 +364,6 @@ kbd {
   background: var(--ria-700);
   color: #fff;
   font: 600 1em var(--display);
-}
-.keys {
-  line-height: 2;
 }
 
 .file {

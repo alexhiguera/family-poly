@@ -506,23 +506,82 @@ function Surroundings({ q }: { q: QualitySettings }) {
           { x: 6.5, z: -12, y: heightAt(6.5, -12) - 0.04, ry: -0.4 },
         ]}
       />
-      <Instances
-        url={cityUrl('farola')}
-        items={Array.from({ length: 9 }, (_, i) => ({ x: -6 + i * 1.5, z: 7.32, y: -0.33 }))}
-      />
-      {/* Paseo delante del tablero */}
-      <mesh position={[0, -0.325, 6.98]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[12.9, 0.8]} />
-        <meshStandardMaterial color="#e3d3ad" roughness={0.95} />
+      <Promenade />
+    </>
+  );
+}
+
+/** Baldosa de Bilbao: roseta de cuatro pétalos con sus acanaladuras. */
+function tileTexture(): CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const c = canvas.getContext('2d')!;
+  c.fillStyle = '#d9cdb0';
+  c.fillRect(0, 0, size, size);
+  c.strokeStyle = '#b3a37d';
+  c.lineWidth = 5;
+  c.strokeRect(0, 0, size, size);
+  c.lineWidth = 6;
+  for (const [x, y] of [
+    [44, 44],
+    [84, 44],
+    [44, 84],
+    [84, 84],
+  ] as const) {
+    c.beginPath();
+    c.arc(x, y, 19, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.fillStyle = '#b3a37d';
+  c.beginPath();
+  c.arc(64, 64, 8, 0, Math.PI * 2);
+  c.fill();
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(3.2, 3.2);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+/** Paseo delante del tablero. */
+const WALK = { z: 7, width: 13, depth: 0.86, y: -0.325 };
+const PROMENADE = {
+  farola: Array.from({ length: 9 }, (_, i) => ({ x: -6 + i * 1.5, z: 7.34, y: -0.33 })),
+  banco: Array.from({ length: 4 }, (_, i) => ({ x: -4.5 + i * 3, z: 7.16, y: -0.32, ry: Math.PI })),
+  arbol_1: [-5.25, -2.25, 0.75, 3.75].map((x, i) => ({ x, z: 7.12, y: -0.33, s: 0.62, ry: i })),
+  arbol_2: [-3.75, -0.75, 2.25, 5.25].map((x, i) => ({ x, z: 7.12, y: -0.33, s: 0.58, ry: i * 2 })),
+  arbusto: Array.from({ length: 8 }, (_, i) => ({ x: -5.25 + i * 1.5, z: 6.74, y: -0.33, s: 0.8, ry: i })),
+};
+function Promenade() {
+  const texture = useMemo(tileTexture, []);
+  const shape = useMemo(() => {
+    const [w, r] = [WALK.width / 2, WALK.depth / 2];
+    const s = new Shape();
+    s.moveTo(-w + r, -r);
+    s.lineTo(w - r, -r);
+    s.absarc(w - r, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    s.lineTo(-w + r, r);
+    s.absarc(-w + r, 0, r, Math.PI / 2, Math.PI * 1.5, false);
+    return s;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <>
+      <mesh position={[0, WALK.y - 0.012, WALK.z]} rotation-x={-Math.PI / 2} scale={[1.012, 1.14, 1]}>
+        <shapeGeometry args={[shape, 16]} />
+        <meshStandardMaterial color="#a8966c" roughness={0.95} />
       </mesh>
-      <mesh position={[0, -0.32, 7.4]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[12.9, 0.05]} />
-        <meshStandardMaterial color="#b9a67c" roughness={0.95} />
+      <mesh position={[0, WALK.y, WALK.z]} rotation-x={-Math.PI / 2} receiveShadow>
+        <shapeGeometry args={[shape, 16]} />
+        <meshStandardMaterial map={texture} roughness={0.95} />
       </mesh>
-      <Instances
-        url={cityUrl('banco')}
-        items={Array.from({ length: 5 }, (_, i) => ({ x: -5.25 + i * 3, z: 7.2, y: -0.32, ry: Math.PI }))}
-      />
+      {Object.entries(PROMENADE).map(([name, items]) => (
+        <Instances key={name} url={cityUrl(name)} items={items} />
+      ))}
     </>
   );
 }

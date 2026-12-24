@@ -1,4 +1,5 @@
 import type { Volumes } from '@fp/audio';
+import type { CSSProperties } from 'react';
 import { Choice, Toggle } from './NewGame.tsx';
 import { change, useSettings } from './settings.ts';
 
@@ -78,6 +79,7 @@ export function SettingsForm() {
               min={0}
               max={100}
               value={Math.round(s.volumes[id] * 100)}
+              style={{ '--at': `${s.volumes[id] * 100}%` } as CSSProperties}
               onChange={(e) => change({ volumes: { ...s.volumes, [id]: Number(e.target.value) / 100 } })}
             />
             <output>{Math.round(s.volumes[id] * 100)}</output>
@@ -88,7 +90,16 @@ export function SettingsForm() {
         </Toggle>
         <h2>Atajos de teclado</h2>
         <p className="keys">
-          <kbd>F</kbd> pantalla completa <kbd>V</kbd> 2D o 3D <kbd>M</kbd> silencio <kbd>P</kbd> pausa
+          {[
+            ['F', 'pantalla completa'],
+            ['V', '2D o 3D'],
+            ['M', 'silencio'],
+            ['P', 'pausa'],
+          ].map(([key, what]) => (
+            <span key={key}>
+              <kbd>{key}</kbd> {what}
+            </span>
+          ))}
         </p>
       </section>
     </div>
