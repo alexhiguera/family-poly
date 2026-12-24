@@ -1,0 +1,4 @@
+def _hoja(p,c) = p | smooth(70) | mat("hoja",color=c,roughness=0.95,wear=0)
+def _copa(r,x,y,z,s=2,k=0.12,sd=1) = icosphere(r,s) | deform(noise,amount=r*k*2,scale=r*1.1,seed=sd) | move(x,y,z)
+tronco = _paint(cone(0.016,0.010,0.15,segs=7) | move(0,0,0.075),"#7a5232",0.9)
+copa = _hoja(revolve([(0,0.42),(0.030,0.408),(0.060,0.375),(0.082,0.325),(0.095,0.265),(0.097,0.21),(0.085,0.16),(0.058,0.125),(0.022,0.11),(0,0.108)],segs=14) | deform(noise,amount=0.016,scale=0.06,seed=11,subdivs=0),"#3f8f49")

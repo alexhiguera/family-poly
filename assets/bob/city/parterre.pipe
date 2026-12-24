@@ -1,0 +1,5 @@
+bordillo = _stone(extrude2d([rect2d(0.32,0.15,r=0.05,segs=4),rect2d(0.296,0.126,r=0.04,segs=4)],0,0.026),"#e4d8bd")
+tierra = _paint(extrude2d(rect2d(0.30,0.13,r=0.045,segs=4),0,0.018),"#5c9e4a",0.95)
+flores_a = _paint(cone(0.013,0.016,0.026,segs=6,at=[(-0.115+0.0383*i,-0.035,0.028) for i in range(7)]),"#d8362f",0.8)
+flores_b = _paint(cone(0.013,0.016,0.030,segs=6,at=[(-0.115+0.0383*i,0.0,0.030) for i in range(7)]),"#fbf6ea",0.8)
+flores_c = _paint(cone(0.013,0.016,0.026,segs=6,at=[(-0.115+0.0383*i,0.035,0.028) for i in range(7)]),"#f0b932",0.8)
