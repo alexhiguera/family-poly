@@ -11,7 +11,14 @@ import {
   tileAt,
 } from '@fp/game-engine';
 import { colorHex, euros, number, tokenName } from '@fp/shared';
-import { type ButtonHTMLAttributes, type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
+import {
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useCountdown, useCountUp } from './hooks.ts';
 import { Icon, type IconName } from './Icon.tsx';
 
@@ -86,6 +93,18 @@ export function tileColor(id: number): string {
   return '#8fa9b3';
 }
 
+/** Variables de color de un conjunto: fondo y una tinta que se lea encima. */
+export function groupVars(id: number): CSSProperties {
+  const color = tileColor(id);
+  const [r, g, b] = [1, 3, 5].map((i) => (Number.parseInt(color.slice(i, i + 2), 16) / 255) ** 2.2);
+  const light = 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.33;
+  return {
+    '--gc': color,
+    '--gi': light ? 'var(--tinta)' : '#fff',
+    '--gs': light ? 'none' : '0 1px 3px rgb(0 0 0 / 0.55)',
+  } as CSSProperties;
+}
+
 export function tileIcon(id: number): IconName {
   const t = tileAt(id);
   switch (t.kind) {
@@ -157,10 +176,7 @@ export function DeedCard({
   const owner = game?.players.find((p) => p.id === deed?.owner);
   const active = deed?.owner && t.kind === 'street' && deed.level > 0 ? deed.level + 1 : -1;
   return (
-    <article
-      className={`deed ${deed?.mortgaged ? 'is-mortgaged' : ''}`}
-      style={{ '--gc': tileColor(tile) } as CSSProperties}
-    >
+    <article className={`deed ${deed?.mortgaged ? 'is-mortgaged' : ''}`} style={groupVars(tile)}>
       <header>
         <small>
           {t.kind === 'street'
@@ -255,7 +271,20 @@ const PIPS: Record<number, number[]> = {
 };
 const FACES = [1, 2, 3, 4, 5, 6] as const;
 
-/** Dado 3D en CSS. Con `rollMs` gira y se posa en `value`; el valor siempre viene del servidor. */
+function Face({ value }: { value: number }) {
+  return (
+    <span className={`die-face f${value}`}>
+      {Array.from({ length: 9 }, (_, i) => (
+        <i key={i} className={PIPS[value]!.includes(i) ? 'pip' : ''} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Dado 3D en CSS. Con `rollMs` gira y se posa en `value`; el valor siempre viene del servidor.
+ * En reposo se dibuja solo su cara: así se lee igual en navegadores sin aceleración 3D.
+ */
 export function CssDie({
   value,
   rollMs,
@@ -267,8 +296,10 @@ export function CssDie({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [rx, ry] = FACE_ROTATION[value]!;
+  const [rolling, setRolling] = useState(Boolean(rollMs));
   useEffect(() => {
-    if (!rollMs || !ref.current) return;
+    if (!rollMs || !ref.current) return setRolling(false);
+    setRolling(true);
     const turnsX = 3 + index;
     const turnsY = 4 - index;
     const settle = rollMs * 0.78;
@@ -289,19 +320,22 @@ export function CssDie({
       ],
       { duration: settle, easing: 'cubic-bezier(.25,.6,.35,1)' },
     );
+    animation.onfinish = () => setRolling(false);
     return () => animation.cancel();
   }, [rollMs, rx, ry, index]);
   return (
     <span className="die" role="img" aria-label={`Dado: ${value}`}>
-      <span className="die-cube" ref={ref} style={{ transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}>
-        {FACES.map((face) => (
-          <span key={face} className={`die-face f${face}`}>
-            {Array.from({ length: 9 }, (_, i) => (
-              <i key={i} className={PIPS[face]!.includes(i) ? 'pip' : ''} />
-            ))}
-          </span>
-        ))}
-      </span>
+      {rolling ? (
+        <span className="die-cube" ref={ref} style={{ transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}>
+          {FACES.map((face) => (
+            <Face key={face} value={face} />
+          ))}
+        </span>
+      ) : (
+        <span className="die-rest">
+          <Face value={value} />
+        </span>
+      )}
     </span>
   );
 }
@@ -343,7 +377,7 @@ export function TimerRing({ total, size = 56 }: { total: number; size?: number }
           strokeDashoffset={length * (1 - fraction)}
         />
       </svg>
-      <b>{left.seconds}</b>
+      <b>{Math.min(total, left.seconds)}</b>
     </span>
   );
 }

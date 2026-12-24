@@ -248,9 +248,9 @@ button {
   padding: 0.65em 0.9em 0.75em;
   border-radius: 0.65em;
   background: var(--gc);
-  color: #fff;
+  color: var(--gi, #fff);
   text-align: center;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+  text-shadow: var(--gs);
 }
 .deed header small {
   font-size: 0.78em;
@@ -362,6 +362,14 @@ button {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+}
+.die-rest {
+  position: absolute;
+  inset: 0;
+  scale: 1.06;
+}
+.die-rest .die-face {
+  transform: none;
 }
 .die-face {
   position: absolute;
