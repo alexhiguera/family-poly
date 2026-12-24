@@ -1,0 +1,16 @@
+FAMILY POLY
+===========
+
+1. Instala Node.js (versión LTS) desde https://nodejs.org si aún no lo tienes.
+2. Abre «Family Poly.bat» en Windows, «Family Poly.command» en macOS o «family-poly.sh» en Linux.
+3. La primera vez, Windows preguntará por el cortafuegos: permite el acceso en redes PRIVADAS.
+   Sin ese permiso los móviles no pueden conectarse.
+4. Se abrirá el juego en el navegador. Ponlo a pantalla completa con la tecla F.
+5. Crea una partida y escanea el QR con los móviles. Todos deben estar en la misma wifi.
+
+Para cerrar el juego, cierra la ventana negra del servidor. La partida queda guardada siempre.
+
+Las partidas se guardan fuera de esta carpeta, así que puedes sustituirla al actualizar:
+  Windows  %LOCALAPPDATA%\FamilyPoly
+  macOS    ~/Library/Application Support/FamilyPoly
+  Linux    ~/.local/share/family-poly

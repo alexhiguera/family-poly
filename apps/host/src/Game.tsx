@@ -16,6 +16,7 @@ import {
   Avatar,
   Buildings,
   Button,
+  CardBack,
   DeedCard,
   DicePair,
   describe,
@@ -567,7 +568,9 @@ function Moment({ game }: { game: PublicState }) {
       <div key={e.n} className={`big-card ${e.deck}`} style={style}>
         <div>
           <span className="back" aria-hidden>
-            {e.deck === 'suerte' ? '?' : '★'}
+            <svg viewBox="-31 -42 62 84" aria-hidden>
+              <CardBack deck={e.deck} />
+            </svg>
           </span>
           <article>
             <small>{DECKS[e.deck].name}</small>

@@ -1,4 +1,5 @@
 export * from './components.tsx';
+export * from './Deck.tsx';
 export * from './hooks.ts';
 export * from './Icon.tsx';
 export * from './Logo.tsx';

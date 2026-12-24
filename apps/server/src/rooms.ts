@@ -37,6 +37,8 @@ export class Rooms {
           console.warn(`[partidas] ${id}: datos dañados, recuperada la copia ${index}.`);
           this.store.forgetActionsAfter(id, data.game?.version ?? 0);
         }
+        // Tras un cierre inesperado nadie ha pausado: se espera a que la familia vuelva a la mesa.
+        if (data.status === 'playing') data.paused = true;
         const room = new Room(data, this.store, this.hooks);
         this.open.set(id, room);
         return room;

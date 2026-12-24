@@ -70,7 +70,7 @@ export function applyVisual(game: PublicState, e: GameEvent): PublicState {
       const deeds = Object.fromEntries(
         Object.entries(game.deeds).map(([n, d]) => [
           n,
-          d.owner === e.player ? { ...d, owner: heir, level: 0 } : d,
+          d.owner === e.player ? { ...d, owner: heir, level: 0, mortgaged: heir !== null && d.mortgaged } : d,
         ]),
       );
       return { ...player(e.player, { bankrupt: true }), deeds };

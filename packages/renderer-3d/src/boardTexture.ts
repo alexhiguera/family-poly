@@ -9,9 +9,12 @@ const DISPLAY = 'Fredoka, sans-serif';
 const TEXT = 'Nunito, sans-serif';
 
 const ART: Partial<Record<number, string>> = {
-  2: 'city/terraza',
-  17: 'city/terraza',
-  33: 'city/terraza',
+  2: 'cartas/cuadrilla.svg',
+  17: 'cartas/cuadrilla.svg',
+  33: 'cartas/cuadrilla.svg',
+  7: 'cartas/suerte.svg',
+  22: 'cartas/suerte.svg',
+  36: 'cartas/suerte.svg',
   5: 'city/estacion_abando',
   15: 'city/tranvia_urbano',
   25: 'city/funicular_vagon',
@@ -30,7 +33,7 @@ const loadImage = (path: string): Promise<HTMLImageElement | null> =>
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = `/thumbs/${path}.webp`;
+    img.src = `/thumbs/${path}${path.includes('.') ? '' : '.webp'}`;
   });
 
 export interface Strip {
@@ -171,30 +174,16 @@ function paintTile(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageEl
     const price = tile.kind === 'tax' ? `Paga ${tile.amount} €` : 'price' in tile ? `${tile.price} €` : '';
     const wide = box.w > box.h;
     if (tile.kind === 'card') {
-      const cards = tile.deck === 'suerte' ? ['#7b4fd0', '#a883f0'] : ['#e8842c', '#ffb867'];
-      const ch = wide ? 0.52 : 0.72;
-      const cw = ch * 0.72;
-      const cy = box.y + (wide ? 0.6 : 0.92);
-      for (const [angle, color] of [
-        [-0.2, cards[1]!],
-        [0.1, cards[0]!],
-      ] as const) {
+      const ch = wide ? 0.54 : 0.8;
+      const cw = (ch * 62) / 84;
+      const cy = box.y + (wide ? 0.61 : 0.92);
+      for (const angle of [-0.2, 0.08]) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle);
-        ctx.fillStyle = '#fffdf6';
-        roundRect(ctx, -cw / 2 - 0.02, -ch / 2 - 0.02, cw + 0.04, ch + 0.04, 0.07);
-        ctx.fillStyle = color;
-        roundRect(ctx, -cw / 2 + 0.015, -ch / 2 + 0.015, cw - 0.03, ch - 0.03, 0.05);
+        if (art) ctx.drawImage(art, -cw / 2, -ch / 2, cw, ch);
         ctx.restore();
       }
-      ctx.save();
-      ctx.translate(cx, cy + 0.02);
-      ctx.rotate(0.1);
-      ctx.fillStyle = '#fff';
-      ctx.font = `700 ${ch * 0.62}px ${DISPLAY}`;
-      ctx.fillText(tile.deck === 'suerte' ? '?' : '★', 0, 0);
-      ctx.restore();
       ctx.fillStyle = INK;
       fit(ctx, tile.name, cx, box.y + (wide ? 0.17 : 0.3), max, 0.2, wide ? 1 : 2);
     } else if (art) {
@@ -232,7 +221,7 @@ function paintTile(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageEl
   ctx.strokeRect(0.011, 0.011, w - 0.022, h - 0.022);
 }
 
-function roundRect(ctx: C2D, x: number, y: number, w: number, h: number, r: number) {
+function _roundRect(ctx: C2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fill();
@@ -273,6 +262,18 @@ function paintCorner(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImage
       // Celda en el cuadrante interior y pasillo de visitas en L.
       ctx.fillStyle = '#f0a04b';
       ctx.fillRect(0.42, 0, w - 0.42, h - 0.42);
+      ctx.fillStyle = '#6d3b14';
+      // Losas y rejas de la celda.
+      ctx.strokeStyle = 'rgba(109,59,20,0.28)';
+      ctx.lineWidth = 0.012;
+      for (let row = 0; row < 5; row++)
+        for (let col = 0; col < 4; col++) {
+          const bw = (w - 0.42) / 3.5;
+          ctx.strokeRect(0.42 + (col - (row % 2) / 2) * bw, 0.3 + row * 0.18, bw, 0.18);
+        }
+      ctx.fillStyle = 'rgba(30,45,52,0.8)';
+      for (let k = 0; k < 7; k++) ctx.fillRect(0.5 + k * 0.165, h - 0.56, 0.035, 0.14);
+      ctx.fillRect(0.42, h - 0.45, w - 0.42, 0.03);
       ctx.fillStyle = '#6d3b14';
       fit(ctx, 'EL CALABOZO', 0.42 + (w - 0.42) / 2, 0.16, 1.02, 0.18, 1, 700);
       ctx.fillStyle = INK;

@@ -1,8 +1,7 @@
 import { cardAt, DECKS, type Dice } from '@fp/game-engine';
-import { DicePair, type PlayingEvent, useStage } from '@fp/ui';
+import { CardBack, Clover, Crew, DicePair, type PlayingEvent, useStage } from '@fp/ui';
 import { type CSSProperties, useRef } from 'react';
 import { DECK_SPOTS } from './geometry.ts';
-import { CardBack, Clover, Crew } from './Scenery.tsx';
 
 /** Dados en la plaza. Ruedan una sola vez por tirada y se quedan a la vista hasta el turno siguiente. */
 export function DicePlaza() {

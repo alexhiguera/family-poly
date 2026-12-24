@@ -1,9 +1,9 @@
 import { BOARD, GROUPS, isOwnable, type Tile, tileAt } from '@fp/game-engine';
 import { number } from '@fp/shared';
+import { Clover, Crew } from '@fp/ui';
 import { memo, type ReactNode } from 'react';
 import { cityThumb, fitName, TILE_ART } from './art.ts';
 import { type Rect, SIZE, sideOf, tileRect } from './geometry.ts';
-import { Clover, Crew } from './Scenery.tsx';
 
 const GAP = 2;
 export const BAND = 28;

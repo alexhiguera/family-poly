@@ -8,6 +8,7 @@ const TYPES: Record<string, string> = {
   '.glb': 'model/gltf-binary',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.hdr': 'application/octet-stream',
 };
 

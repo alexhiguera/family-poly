@@ -5,6 +5,7 @@ import {
   canDeclareBankruptcy,
   createGame,
   type GameConfig,
+  type GameEvent,
   type GameState,
   minBid,
   ownableAt,
@@ -69,10 +70,16 @@ function decide(s: GameState, rnd: ReturnType<typeof seededRng>): [string, Playe
   }
 }
 
-export function play(seed: number, players: number, config: GameConfig, maxActions = 30_000): GameState {
+export function play(
+  seed: number,
+  players: number,
+  config: GameConfig,
+  onStep?: (before: GameState | null, after: GameState, events: GameEvent[]) => void,
+  maxActions = 30_000,
+): GameState {
   const rng = seededRng(seed);
   const rnd = seededRng(seed ^ 0x5eed);
-  let { state } = createGame({
+  const created = createGame({
     id: `sim-${seed}`,
     seats: Array.from({ length: players }, (_, i) => ({
       id: `p${i}`,
@@ -83,12 +90,15 @@ export function play(seed: number, players: number, config: GameConfig, maxActio
     config,
     rng,
   });
+  let { state } = created;
+  onStep?.(null, state, created.events);
   for (let i = 0; i < maxActions && !state.result; i++) {
-    if (config.timeLimitMin && i === 400) state = applySystem(state, { type: 'timeUp' }, rng).state;
-    else {
-      const [actor, action] = decide(state, rnd);
-      state = applyAction(state, actor, action, rng).state;
-    }
+    const before = state;
+    let result: ReturnType<typeof applyAction>;
+    if (config.timeLimitMin && i === 400) result = applySystem(state, { type: 'timeUp' }, rng);
+    else result = applyAction(state, ...decide(state, rnd), rng);
+    state = result.state;
+    onStep?.(before, state, result.events);
   }
   return state;
 }

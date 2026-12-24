@@ -195,6 +195,7 @@ describe('reconexión y recuperación', () => {
     await newHost.ask('host:open', { gameId });
     await until(() => newHost.last !== null);
     expect(newHost.game).toEqual(before);
+    expect(newHost.room.paused).toBe(true);
     const again = connect();
     await again.ask('player:resume', players[0]!.me! && pick(players[0]!.me!));
     await until(() => again.last !== null);
