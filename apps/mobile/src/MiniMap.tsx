@@ -1,0 +1,75 @@
+import { BOARD, playerOf, tileAt } from '@fp/game-engine';
+import { colorHex, euros } from '@fp/shared';
+import { Avatar, Icon, tileColor, tileIcon } from '@fp/ui';
+import { type CSSProperties, useState } from 'react';
+import { TileSheet } from './Estate.tsx';
+import { useMyGame } from './useGame.ts';
+
+/** Casilla → celda de una cuadrícula 11×11, con la Salida abajo a la derecha como en la tele. */
+function cell(id: number): { gridRow: number; gridColumn: number; side: string } {
+  if (id <= 10) return { gridRow: 11, gridColumn: 11 - id, side: id % 10 ? 'south' : 'corner' };
+  if (id <= 20) return { gridRow: 21 - id, gridColumn: 1, side: id % 10 ? 'west' : 'corner' };
+  if (id <= 30) return { gridRow: 1, gridColumn: id - 19, side: id % 10 ? 'north' : 'corner' };
+  return { gridRow: id - 29, gridColumn: 11, side: 'east' };
+}
+
+export function MapTab() {
+  const { game, me } = useMyGame();
+  const [open, setOpen] = useState<number | null>(null);
+  const alive = game.players.filter((p) => !p.bankrupt);
+  return (
+    <div className="page map-page">
+      <h1 className="sr-only">Mapa</h1>
+      <div className="map">
+        {BOARD.map((t) => {
+          const { side, ...place } = cell(t.id);
+          const deed = game.deeds[t.id];
+          const owner = deed?.owner ? playerOf(game, deed.owner) : null;
+          const here = alive.filter((p) => p.position === t.id);
+          return (
+            <button
+              type="button"
+              key={t.id}
+              className={`cell ${side} ${t.kind} ${here.some((p) => p.id === me.id) ? 'me' : ''} ${deed?.mortgaged ? 'mortgaged' : ''}`}
+              style={
+                {
+                  ...place,
+                  '--gc': deed ? tileColor(t.id) : 'transparent',
+                  '--pc': owner ? colorHex(owner.color) : 'transparent',
+                } as CSSProperties
+              }
+              aria-label={`${t.name}${owner ? `, de ${owner.name}` : ''}${here.length ? `. Aquí: ${here.map((p) => p.name).join(', ')}` : ''}`}
+              onClick={() => setOpen(t.id)}
+            >
+              {t.kind !== 'street' && <Icon name={tileIcon(t.id)} size="62%" />}
+              {deed && deed.level > 0 && <em>{deed.level === 5 ? 'H' : deed.level}</em>}
+              {here.length > 0 && (
+                <span className={`dots n${here.length}`}>
+                  {here.map((p) => (
+                    <i key={p.id} style={{ '--pc': colorHex(p.color) } as CSSProperties} />
+                  ))}
+                </span>
+              )}
+            </button>
+          );
+        })}
+        <div className="map-center">
+          <ul>
+            {alive.map((p) => (
+              <li key={p.id}>
+                <Avatar player={p} size={30} />
+                <span>
+                  <b>{p.id === me.id ? 'Tú' : p.name}</b>
+                  <small>{p.inJail ? 'En el Calabozo' : tileAt(p.position).name}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {game.config.rules.bote && <p className="pot">Bote: {euros(game.pot)}</p>}
+        </div>
+      </div>
+      <p className="quiet">Toca una casilla para ver su ficha. El borde indica de quién es.</p>
+      {open !== null && <TileSheet tile={open} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
