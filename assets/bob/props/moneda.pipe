@@ -1,0 +1,9 @@
+# tris: 2000
+# Moneda de oro, radio 0,16, tumbada (eje vertical). Anverso: puente sobre la ría. Reverso: estrella.
+_d = revolve([(0,-0.012),(0.132,-0.012),(0.138,-0.019),(0.153,-0.019),(0.160,-0.013),(0.160,0.013),(0.153,0.019),(0.138,0.019),(0.132,0.012),(0,0.012)],segs=48)
+_arco = arc_tube((0,0,0),0.080,0.066,start=0,end=180,r=0.0085) | rot(-90,0,0) | move(0,-0.012,0.013)
+_tab = join(tube([(-0.100,-0.012,0.013),(0.100,-0.012,0.013)],r=0.0085,segs=8),join([tube([(x_,-0.012,0.013),(x_,0.066*sqrt(1-(x_/0.080)**2)-0.012,0.013)],r=0.0045,segs=6) for x_ in (-0.052,-0.026,0,0.026,0.052)]))
+_ond = join([tube([(-0.075+0.0125*i,-0.045-0.024*k+0.006*sin(i*pi/2),0.012) for i in range(13)],r=0.0055,segs=6) for k in (0,1)])
+_est = extrude2d([((0.085 if i%2==0 else 0.036)*sin(pi*i/5),(0.085 if i%2==0 else 0.036)*cos(pi*i/5)) for i in range(10)],-0.021,-0.010)
+_arco2 = join([tube([(0.080*cos(radians(10*i)),0.066*sin(radians(10*i))-0.012,0.013) for i in range(19)],r=0.0085,segs=8)])
+moneda = join(_d,_arco2,_tab,_ond,_est) | mat("oro",color=(1.0,0.78,0.32),metallic=1,roughness=0.22)

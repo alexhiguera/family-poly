@@ -1,0 +1,5 @@
+# Mástil con banderín. La malla/material «tela» se tiñe por jugador. Altura 0,42; ondea hacia +X.
+_mast = join(cyl(0.0085,0.40,segs=12,z0=0.01), sphere(0.017,segs=14) | move(0,0,0.418), revolve([(0,0),(0.046,0),(0.046,0.007),(0.030,0.014),(0.016,0.030),(0,0.030)],segs=24))
+mastil = _mast | mat("latón",color=(0.93,0.72,0.34),metallic=1,roughness=0.25)
+_nu = 14
+tela = sheet(rows=[[(0.004+0.235*u/_nu,0.020*sin(2*pi*u/_nu*1.05)*(u/_nu)**0.6,0.255+0.145*v/6+(0.036*(1-2*v/6))*(u/_nu)-0.010*u/_nu) for u in range(_nu+1)] for v in range(7)],t=0.006) | smooth(70) | mat("tela",color=(1,1,1),metallic=0,roughness=0.7)
