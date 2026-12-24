@@ -1,0 +1,11 @@
+_w=0.72; _d=0.52; _h=0.64
+_zs=[0.17+0.115*i for i in range(4)]; _xs=_span(6,_w-0.04); _ys=_span(4,_d-0.04)
+muros = _stone(join([_bx(_w,_d,_h)]+[_raw(_w+0.02,_d+0.02,0.012,0,0,z-0.022) for z in _zs]),"#ead7ae")
+cornisas = _paint(join(_raw(_w+0.02,_d+0.02,0.03),_raw(_w+0.05,_d+0.05,0.025,0,0,_h-0.01),_raw(_w+0.03,_d+0.03,0.015,0,0,0.135),_marcos(0.055,0.08,_xs,_ys,_zs,_w,_d)),"#fbf4e2")
+mansarda = _paint(loft([(_h+0.015,rect2d(_w+0.01,_d+0.01)),(_h+0.11,rect2d(_w-0.09,_d-0.09)),(_h+0.13,rect2d(_w-0.3,_d-0.3))],segs=4),"#4a5a6b",0.5)
+_dx=[-0.24,-0.08,0.08,0.24]
+buhardas = _paint(join([_raw(0.075,0.09,0.08,x,-_d/2+0.05,_h+0.015) for x in _dx]+[_tri(0.09,0.035,0.1) | rot(0,0,90) | move(x,-_d/2+0.045,_h+0.093) for x in _dx]),"#fbf4e2")
+_mx=[_xs[1],_xs[4]]
+miradores = _paint(join([_bx(0.1,0.05,0.46,x,-_d/2-0.02,0.15,0.005) for x in _mx]+[_raw(0.11,0.06,0.015,x,-_d/2-0.02,z-0.0235) for x in _mx for z in _zs+[0.63]]),"#fdfaf0",0.5)
+ventanas = _glass(join(_w4(0.055,0.08,_xs,_ys,_zs,_w,_d),_wy(0.036,0.08,[x+s for x in _mx for s in (-0.023,0.023)],_zs,-_d/2-0.045),_wy(0.05,0.05,_dx,[_h+0.03],-_d/2+0.005),_wy(0.085,0.09,_xs,[0.032],-_d/2),_wy(0.085,0.09,_xs,[0.032],_d/2),_wx(0.08,0.09,_ys,[0.032],_w/2),_wx(0.08,0.09,_ys,[0.032],-_w/2)))
+toldos = _paint(join([_raw(0.1,0.05,0.009,x,-_d/2-0.024,0.126) for x in _xs]),"#1e6b52")

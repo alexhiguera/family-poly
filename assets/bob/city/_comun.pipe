@@ -1,0 +1,28 @@
+# --- Biblioteca comun de la ciudad (build-models.sh la antepone a cada modelo) ---
+# Z arriba, frente a -Y, base en z=0. 1 unidad = 1 casilla.
+def _paint(p,c,r=0.6) = p | mat("pintura",color=c,roughness=r,wear=0)
+def _metal(p,c,r=0.35) = p | mat("metal",color=c,metallic=1,roughness=r,wear=0)
+# "ventanas" lleva una emision casi nula: asi el optimizador la conserva aparte y el juego puede encenderla de noche
+def _glass(p,c="#3d6f8f") = p | mat("ventanas",color=c,metallic=0.1,roughness=0.12,emissive="#030201",emission=1,wear=0)
+def _tile(p,c="#c2562f") = p | mat("teja",color=c,roughness=0.75,wear=0)
+def _stone(p,c="#d9c7a0") = p | mat("piedra",color=c,roughness=0.8,wear=0)
+def _bx(sx,sy,sz,x=0,y=0,z=0,b=0.006) = box(sx,sy,sz,z0=0) | bevel(all,b) | move(x,y,z)
+def _raw(sx,sy,sz,x=0,y=0,z=0) = box(sx,sy,sz,z0=0) | move(x,y,z)
+# ventanas en planos frontal/trasero (y) y laterales (x); zs = base de cada hueco
+def _wy(w,h,xs,zs,y,t=0.014) = box(w,t,h,z0=0,at=[(x,y,z) for x in xs for z in zs])
+def _wx(w,h,ys,zs,x,t=0.014) = box(t,w,h,z0=0,at=[(x,y,z) for y in ys for z in zs])
+def _w4(w,h,xs,ys,zs,sx,sy,t=0.014) = join(_wy(w,h,xs,zs,-sy/2,t),_wy(w,h,xs,zs,sy/2,t),_wx(w,h,ys,zs,sx/2,t),_wx(w,h,ys,zs,-sx/2,t))
+def _marcos(w,h,xs,ys,zs,sx,sy) = _w4(w+0.018,h+0.018,xs,ys,[z-0.009 for z in zs],sx,sy,0.008)
+def _span(n,w) = [w*((i+0.5)/n-0.5) for i in range(n)]
+# tejado a dos aguas (cumbrera en x) y a cuatro aguas
+def _tri(sy,h,t) = extrude2d([(-sy/2,0),(sy/2,0),(0,h)],-t/2,t/2) | rot(90,0,90)
+def _gable(sx,sy,h,z,n=9) = join([_tri(sy,h,sx) | move(0,0,z)]+[_tri(sy+0.008,h+0.008,0.012) | move(x,0,z) for x in _span(n,sx*1.08)])
+def _hip(sx,sy,h,z,k=0.5) = loft([[(-sx/2,-sy/2,z),(sx/2,-sy/2,z),(sx/2,sy/2,z),(-sx/2,sy/2,z)],[(-sx/2,-sy/2,z+0.012),(sx/2,-sy/2,z+0.012),(sx/2,sy/2,z+0.012),(-sx/2,sy/2,z+0.012)],[(-sx/2*k,-sy/2*0.08,z+h),(sx/2*k,-sy/2*0.08,z+h),(sx/2*k,sy/2*0.08,z+h),(-sx/2*k,sy/2*0.08,z+h)]])
+# hueco con arco de medio punto (frontal) y barras finas
+def _arcw(w,h,t=0.016) = extrude2d([(-w/2,0),(w/2,0)]+[(w/2*cos(pi*i/8),h-w/2+w/2*sin(pi*i/8)) for i in range(9)],-t/2,t/2) | rot(90,0,0)
+def _arcs(w,h,xs,zs,y,t=0.016) = join([_arcw(w,h,t) | move(x,y,z) for x in xs for z in zs])
+def _arcsx(w,h,ys,zs,x,t=0.016) = join([_arcw(w,h,t) | rot(0,0,90) | move(x,y,z) for y in ys for z in zs])
+def _bar(a,b,r=0.008,n=6) = tube([a,b],r=r,segs=n)
+def _col(r,h,x,y,z,n=10) = cyl(r,h,z0=0,segs=n) | move(x,y,z)
+def _dome(r,h,x,y,z,n=24) = revolve([(r*cos(pi/2*i/7),h*sin(pi/2*i/7)) for i in range(7)]+[(0,h),(0,0)],segs=n) | move(x,y,z)
+def _pyr(s,h,x,y,z) = cone(s*0.7071,0.002,h,segs=4) | rot(0,0,45) | move(x,y,z+h/2)

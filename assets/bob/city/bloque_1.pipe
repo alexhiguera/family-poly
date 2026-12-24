@@ -1,0 +1,6 @@
+_w=0.66; _d=0.34; _h=0.8
+_zs=[0.14+0.108*i for i in range(6)]; _xs=_span(6,_w-0.03); _ys=[-0.07,0.07]
+muros = _paint(_bx(_w,_d,_h),"#b8653f",0.8)
+franjas = _paint(join([_raw(_w+0.02,_d+0.02,0.03),_raw(_w+0.02,_d+0.02,0.03,0,0,_h-0.01),_bx(0.1,0.12,0.09,0.12,0.02,_h,0.004)]+[_raw(_w+0.012,_d+0.012,0.012,0,0,z-0.026) for z in _zs]),"#f4ead8")
+balcones = _paint(join([_raw(0.15,0.06,0.04,x,-_d/2-0.03,z-0.026) for z in _zs for x in (-0.21,0,0.21)]),"#e9c46a")
+ventanas = _glass(join(_w4(0.06,0.06,_xs,_ys,_zs,_w,_d),_wy(0.09,0.085,_xs,[0.02],-_d/2)))
