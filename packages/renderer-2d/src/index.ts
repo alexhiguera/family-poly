@@ -1,1 +1,1 @@
-export { Board2D } from './Board2D.tsx';
+export { Board2D, type Board2DProps } from './Board2D.tsx';
