@@ -1,0 +1,58 @@
+# Arquitectura
+
+```
+ Televisor (apps/host) ─┐                          ┌─ packages/game-engine  reglas puras
+ Móviles (apps/mobile) ─┼─ Socket.IO ─ apps/server ┤
+ Otra tele (/pantalla)  ┘                          └─ SQLite (node:sqlite)
+```
+
+| Paquete | Responsabilidad |
+| --- | --- |
+| `packages/game-engine` | Reglas. TypeScript sin dependencias, reloj ni azar propios. `applyAction(estado, quién, acción, azar)` devuelve estado nuevo y eventos. |
+| `packages/shared` | Contratos de red (Zod), duración de cada animación, formato de euros, fichas y colores. |
+| `apps/server` | Fastify + Socket.IO. Salas, sesiones, temporizadores, permisos y guardado. Única autoridad. |
+| `packages/ui` | Conexión, director de escena, componentes, iconos y tema comunes. |
+| `packages/renderer-2d` · `renderer-3d` | Dos dibujos del mismo estado: SVG/DOM y Three.js. |
+| `packages/audio` | Música, ambiente y efectos sintetizados con Web Audio. |
+| `apps/host` · `apps/mobile` | Pantalla del televisor y mando. |
+
+## Una jugada
+
+1. El móvil envía `game:action` con un identificador único y el número de fase que está viendo.
+2. El servidor valida formato, identidad, turno y fase. Un identificador repetido se confirma sin aplicarlo otra vez.
+3. El motor calcula sobre una copia y ejecuta `checkInvariants` (dinero, edificios, dueños). Si algo falla, no cambia nada.
+4. Se guarda en SQLite y **después** se envía a todos `{ estado, eventos }`.
+5. Cada cliente reproduce los eventos en orden. El **director de escena** (`packages/ui/src/stage.ts`) aplica el efecto
+   visible de cada uno y acaba siempre en el estado recibido. Si se acumulan más de 25 s, salta al presente.
+
+Las animaciones nunca bloquean el motor ni deciden nada: los dados 3D simulan una tirada física y después se orientan para
+que quede arriba el número del servidor.
+
+## Conexión y sesiones
+
+- Cada asiento tiene un secreto en su móvil y un PIN de 4 cifras visible en la tele, con límite de 8 intentos por minuto.
+- Al reconectar se envía el estado completo; no se reconstruyen mensajes perdidos.
+- El control de la partida (crear, pausar, expulsar, borrar) solo se acepta desde el propio equipo o con su clave.
+- Se rechazan conexiones de otras webs y se limita la frecuencia de mensajes.
+- 12 segundos sin ningún móvil conectado pausan la partida. Al cargarla del disco también queda en pausa.
+
+## Guardado
+
+Una transacción por jugada en `family-poly.sqlite`: estado, registro de acciones y copias periódicas de cada partida, más
+cinco copias diarias del archivo. Si los datos principales se dañan se usa la copia válida más reciente. Las
+exportaciones no contienen secretos ni PIN.
+
+## 3D
+
+- Modelos GLB de Bob con meshopt (3 MB en total), instanciados. El tablero es una textura dibujada en un lienzo.
+- Todo el movimiento usa tiempo real, no fotogramas.
+- Cuatro calidades (`quality.ts`); un monitor baja la resolución y, si no basta, la calidad.
+- Si WebGL falla, la partida sigue en 2D.
+- La nieve de Navidad es un sombreador sobre los modelos existentes; no hay modelos duplicados.
+
+## Decisiones
+
+- **`node:sqlite`** en lugar de un módulo nativo: el paquete se copia y funciona sin compilar nada.
+- **Servidor en un solo archivo** (esbuild): la versión para jugar no necesita `npm install`.
+- **`three` fijado a 0.187**: `postprocessing` exige una versión anterior a la 0.188.
+- **Sin Draco**: su decodificador se descarga de Internet por defecto.

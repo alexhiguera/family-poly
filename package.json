@@ -1,6 +1,6 @@
 {
   "name": "family-poly",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Family Poly: juego de mesa inmobiliario ambientado en Bilbao para jugar en familia en red local",

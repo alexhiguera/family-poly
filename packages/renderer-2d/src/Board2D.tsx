@@ -17,6 +17,8 @@ export interface Board2DProps {
   onTile?: (id: number) => void;
   /** Menos efectos y ciudad quieta: para equipos modestos o quien prefiera calma. */
   reduced?: boolean;
+  /** Nieva sobre la ciudad. */
+  festive?: boolean;
   className?: string;
 }
 
@@ -32,7 +34,7 @@ const usePrefersReduced = () =>
 const TILES = Array.from({ length: 40 }, (_, i) => i);
 
 /** Tablero ilustrado. Ocupa el mayor cuadrado que cabe en su contenedor. */
-export function Board2D({ onTile, reduced = false, className = '' }: Board2DProps) {
+export function Board2D({ onTile, reduced = false, festive = false, className = '' }: Board2DProps) {
   const game = useStage((s) => s.game);
   const current = useStage((s) => s.current);
   const busy = useStage((s) => s.busy);
@@ -101,6 +103,12 @@ export function Board2D({ onTile, reduced = false, className = '' }: Board2DProp
         <City front={false} />
         <Fleet layer="street" unit={unit} still={calm} />
         <City front />
+        {festive && (
+          <div className="b2-layer b2-window" aria-hidden>
+            <i className="b2-snow" />
+            <i className="b2-snow b2-snow-2" />
+          </div>
+        )}
         <Tiles />
         <i className="b2-siren" />
         {game && <StateLayer game={game} current={current} busy={busy} />}

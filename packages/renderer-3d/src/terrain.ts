@@ -40,7 +40,7 @@ export function heightAt(x: number, z: number): number {
   return -0.85 + (GROUND_Y + 0.85) * bank + (hills + artxanda) * valley;
 }
 
-export function terrainGeometry(segments: number): PlaneGeometry {
+export function terrainGeometry(segments: number, snowy = false): PlaneGeometry {
   const geometry = new PlaneGeometry(84, 84, segments, segments);
   geometry.rotateX(-Math.PI / 2);
   const pos = geometry.attributes.position as BufferAttribute;
@@ -51,6 +51,7 @@ export function terrainGeometry(segments: number): PlaneGeometry {
     Color,
     Color,
   ];
+  const white = new Color('#e6eff5');
   const c = new Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -61,6 +62,7 @@ export function terrainGeometry(segments: number): PlaneGeometry {
     c.copy(low)
       .lerp(mid, smooth(0, 1.4, y + n * 0.9))
       .lerp(high, smooth(1.6, 5, y + n));
+    if (snowy) c.lerp(white, 0.55 + 0.4 * smooth(0.25, 0.6, n));
     c.lerp(sand, y < -0.4 ? 0.9 : 0);
     c.offsetHSL(0, 0, (n - 0.5) * 0.07);
     colors.set([c.r, c.g, c.b], i * 3);

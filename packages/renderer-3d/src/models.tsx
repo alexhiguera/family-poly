@@ -19,6 +19,8 @@ export const tokenUrl = (name: string) => `/models/tokens/${name}.glb`;
 
 /** Intensidad de las ventanas y farolas; la fija el momento del día. */
 export const night = { value: 0 };
+/** Nieve posada sobre lo que mira al cielo; común a todos los modelos de la ciudad. */
+export const snow = { value: 0 };
 const lit = new Map<Material, { color: Color; power: number }>();
 
 export interface Part {
@@ -43,6 +45,7 @@ export function useParts(url: string): Part[] {
       if (!mesh.isMesh) return;
       const material = mesh.material as MeshStandardMaterial;
       prepare(material);
+      if (url.includes('/city/') && !url.includes('navidad')) snowy(material);
       parts.push({ geometry: mesh.geometry, material, matrix: mesh.matrixWorld.clone(), name: mesh.name });
     });
     cache.set(url, parts);
@@ -64,6 +67,19 @@ function prepare(material: MeshStandardMaterial) {
   } else if (material.name.startsWith('rotulo'))
     lit.set(material, { color: new Color('#7fe7ff'), power: 1.6 });
   applyNight(material);
+}
+
+function snowy(material: MeshStandardMaterial) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSnow = snow;
+    shader.fragmentShader = `uniform float uSnow;\n${shader.fragmentShader}`.replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+      float snowed = uSnow * smoothstep(0.7, 0.97, inverseTransformDirection(normal, viewMatrix).y);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.96), snowed);`,
+    );
+  };
+  material.customProgramCacheKey = () => 'nieve';
 }
 
 function applyNight(material: Material) {

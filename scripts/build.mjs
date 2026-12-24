@@ -1,5 +1,6 @@
 // Compila la web y el servidor en dist/: una carpeta autosuficiente que solo necesita Node.js.
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
@@ -40,5 +41,25 @@ for (const folder of ['models', 'thumbs', 'textures']) {
 writeFileSync(
   join(dist, 'package.json'),
   `${JSON.stringify({ name: 'family-poly', version, type: 'module' }, null, 2)}\n`,
+);
+// Las licencias de las bibliotecas incluidas acompañan al juego.
+const { stdout } = spawnSync('npm', ['ls', '--omit=dev', '--all', '--parseable'], {
+  cwd: root,
+  encoding: 'utf8',
+  shell: process.platform === 'win32',
+});
+const notices = [...new Set(stdout.split(/\r?\n/).filter((p) => p.includes('node_modules')))]
+  .filter((p) => !p.includes('@fp'))
+  .flatMap((path) => {
+    const file = existsSync(path) && readdirSync(path).find((n) => /^(licen[sc]e|copying)/i.test(n));
+    if (!file) return [];
+    const { name, version: v } = JSON.parse(readFileSync(join(path, 'package.json'), 'utf8'));
+    return [
+      `${'='.repeat(78)}\n${name} ${v}\n${'='.repeat(78)}\n${readFileSync(join(path, file), 'utf8').trim()}`,
+    ];
+  });
+writeFileSync(
+  join(dist, 'LICENCIAS.txt'),
+  `Family Poly incluye estas bibliotecas y tipografías.\n\n${notices.join('\n\n')}\n`,
 );
 console.log(`Family Poly ${version} compilado en ${dist}`);

@@ -485,8 +485,11 @@ function Funicular() {
 
 // ─── Alrededores ───────────────────────────────────────────────────────────
 
-function Surroundings({ q }: { q: QualitySettings }) {
-  const terrain = useMemo(() => terrainGeometry(q.surroundings > 0.5 ? 190 : 110), [q.surroundings]);
+function Surroundings({ q, festive }: { q: QualitySettings; festive: boolean }) {
+  const terrain = useMemo(
+    () => terrainGeometry(q.surroundings > 0.5 ? 190 : 110, festive),
+    [q.surroundings, festive],
+  );
   const items = useMemo(() => scatterSurroundings(q.surroundings), [q.surroundings]);
   useEffect(() => () => terrain.dispose(), [terrain]);
   const far = bridgeAt(-8.4, -0.2);
@@ -586,7 +589,7 @@ function Promenade() {
   );
 }
 
-export function City({ q }: { q: QualitySettings }) {
+export function City({ q, festive = false }: { q: QualitySettings; festive?: boolean }) {
   return (
     <group>
       <Ground q={q} />
@@ -599,7 +602,7 @@ export function City({ q }: { q: QualitySettings }) {
       <Tram />
       <Boats />
       <Funicular />
-      <Surroundings q={q} />
+      <Surroundings q={q} festive={festive} />
     </group>
   );
 }

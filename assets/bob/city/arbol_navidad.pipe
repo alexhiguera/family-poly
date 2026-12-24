@@ -1,0 +1,10 @@
+# Arbol de Navidad de la plaza: abeto con guirnalda de luces, bolas y estrella.
+def _bola(i,n,r,z,c) = sphere(0.017,segs=8,rings=6) | move(r*cos(2*pi*i/n),r*sin(2*pi*i/n),z)
+def _anillo(n,r,z,f=0) = join([_bola(i+f,n,r,z,0) for i in range(n)])
+maceta = _paint(cyl(0.085,0.07,z0=0,segs=14),"#b5322e",0.6)
+tronco = _paint(cyl(0.03,0.10,z0=0.05,segs=8),"#6d4a2f",0.9)
+copa = join([cone(r,0.02 if i<4 else 0.001,h,segs=14) | rot(0,0,i*13) | move(0,0,z+h/2) for (i,r,h,z) in ((0,0.27,0.24,0.12),(1,0.225,0.22,0.25),(2,0.18,0.21,0.37),(3,0.135,0.20,0.49),(4,0.09,0.20,0.61))]) | mat("hoja",color="#1f6b3f",roughness=0.9,wear=0)
+rojas = _paint(join(_anillo(7,0.262,0.135),_anillo(5,0.172,0.385),_anillo(3,0.084,0.625)),"#d3302f",0.25)
+doradas = _paint(join(_anillo(6,0.218,0.265,0.5),_anillo(4,0.128,0.505,0.5)),"#f0b429",0.25)
+luces = tube([((0.262-0.235*t/60)*cos(2*pi*t/12),(0.262-0.235*t/60)*sin(2*pi*t/12),0.15+0.58*t/60) for t in range(61)],r=0.006,segs=5) | mat("luz_guirnalda",color="#ffe7ae",emissive="#030201",emission=1,wear=0)
+estrella = extrude2d([((0.062 if i%2==0 else 0.026)*sin(pi*i/5),(0.062 if i%2==0 else 0.026)*cos(pi*i/5)) for i in range(10)],-0.012,0.012) | rot(90,0,0) | move(0,0,0.85) | mat("luz_estrella",color="#ffd04a",emissive="#030201",emission=1,wear=0)

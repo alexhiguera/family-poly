@@ -106,6 +106,7 @@ createRoot(document.getElementById('root')!).render(
     <Board3D
       quality={text<Board3DProps['quality']>('calidad', 'alto')}
       time={text<Board3DProps['time']>('hora', 'dia')}
+      festive={query.has('navidad')}
       camera={text<NonNullable<Board3DProps['camera']>>('camara', 'auto')}
       menu={query.has('portada')}
       still={query.has('calma')}

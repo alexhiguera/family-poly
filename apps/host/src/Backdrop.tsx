@@ -4,7 +4,7 @@ import { Logo, useStage } from '@fp/ui';
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { notify } from './nav.ts';
-import { change, lowerQuality, useSettings } from './settings.ts';
+import { change, isFestive, lowerQuality, useSettings } from './settings.ts';
 
 const Board3D = lazy(() => import('@fp/renderer-3d').then((m) => ({ default: m.Board3D })));
 
@@ -41,7 +41,8 @@ class Guard extends Component<{ children: ReactNode; onFail: () => void }, { fai
 }
 
 export function Backdrop({ playing }: { playing: boolean }) {
-  const { view, quality, time, camera, calm } = useSettings();
+  const { view, quality, time, camera, calm, christmas } = useSettings();
+  const festive = isFestive(christmas);
   const [broken, setBroken] = useState(!webgl);
   const [ready, setReady] = useState(false);
   const slow = useRef(0);
@@ -76,6 +77,7 @@ export function Backdrop({ playing }: { playing: boolean }) {
               menu={!playing}
               insets={over ? OVER : playing ? GAME : MENU}
               still={calm}
+              festive={festive}
               onTile={inspect}
               onReady={onReady}
               onSlow={onSlow}
@@ -85,7 +87,7 @@ export function Backdrop({ playing }: { playing: boolean }) {
       ) : (
         playing && (
           <div className="host-2d">
-            <Board2D onTile={inspect} reduced={calm} />
+            <Board2D onTile={inspect} reduced={calm} festive={festive} />
           </div>
         )
       )}

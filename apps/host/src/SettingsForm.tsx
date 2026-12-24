@@ -58,6 +58,16 @@ export function SettingsForm() {
           ]}
           onChange={(time) => change({ time })}
         />
+        <Choice
+          label="Navidad"
+          value={s.christmas}
+          options={[
+            ['auto', 'En sus fechas'],
+            ['si', 'Siempre'],
+            ['no', 'Nunca'],
+          ]}
+          onChange={(christmas) => change({ christmas })}
+        />
         <Toggle
           title="Ajustar la calidad sola"
           checked={s.autoQuality}

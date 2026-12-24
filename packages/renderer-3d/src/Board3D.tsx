@@ -15,6 +15,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ACESFilmicToneMapping, NoToneMapping, PCFShadowMap } from 'three';
 import { Atmosphere } from './Atmosphere.tsx';
 import { type CameraInsets, CameraRig } from './CameraRig.tsx';
+import { Christmas } from './Christmas.tsx';
 import { City } from './City.tsx';
 import { Dice } from './Dice.tsx';
 import { Effects, WinnerShrine } from './Effects.tsx';
@@ -33,6 +34,8 @@ export interface Board3DProps {
   insets?: CameraInsets;
   /** Reduce movimientos ambientales de cámara. */
   still?: boolean;
+  /** Ambiente navideño: nieve, luces y árbol. */
+  festive?: boolean;
   onTile?: (id: number) => void;
   onReady?: () => void;
   /** Avisa si el equipo no alcanza un ritmo fluido con esta calidad. */
@@ -80,6 +83,7 @@ export function Board3D({
   menu = false,
   insets = NO_INSETS,
   still = false,
+  festive = false,
   onTile,
   onReady,
   onSlow,
@@ -118,7 +122,8 @@ export function Board3D({
       )}
       <Suspense fallback={null}>
         <Atmosphere time={time} q={q} />
-        <City q={q} />
+        <City q={q} festive={festive} />
+        {festive && <Christmas flakes={q.particles * 5} still={still} />}
         <Ring q={q} onTile={menu ? undefined : onTile} />
         {!menu && (
           <>
