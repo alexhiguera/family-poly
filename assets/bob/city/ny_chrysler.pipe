@@ -1,0 +1,8 @@
+# Torre art deco con corona de arcos de acero
+_c=[(0.315-0.052*i,0.25-0.012*i,1.24+0.085*i) for i in range(5)]
+_cn=[(0.315-0.052*i,0.25-0.012*i,1.24+0.085*i,i) for i in range(5)]
+muros = _stone(join(_bx(0.48,0.48,0.30),_bx(0.38,0.38,0.16,0,0,0.29),_bx(0.31,0.31,0.86,0,0,0.44),_bandas(0.48,0.48,0,0.27,0.06),_bandas(0.38,0.38,0.30,0.44,0.06),_bandas(0.31,0.31,0.45,1.26,0.06)),"#eceae4")
+ladrillo = _paint(join([_raw(0.03,0.03,0.80,s*0.146,t*0.146,0.46) for s in (-1,1) for t in (-1,1)]+[_raw(0.33,0.33,0.022,0,0,z) for z in (0.62,1.0)]),"#6d7780")
+ventanas = _glass(join([_tiras(0.48,0.48,0.02,0.28,7,7,0.03),_tiras(0.38,0.38,0.31,0.44,6,6,0.028),_tiras(0.31,0.31,0.47,1.24,4,4,0.03)]+[_wy(0.018,0.035,_span(5-i,w*0.75),[z+h-0.075],t*w/2) for (w,h,z,i) in _cn for t in (-1,1)]+[_wx(0.018,0.035,_span(5-i,w*0.75),[z+h-0.075],t*w/2) for (w,h,z,i) in _cn for t in (-1,1)]))
+corona = _metal(join([_arcw(w,h,w) | move(0,0,z) for (w,h,z) in _c]+[_arcw(w,h,w) | rot(0,0,90) | move(0,0,z) for (w,h,z) in _c]+[cone(0.034,0.002,0.46,segs=8) | move(0,0,1.98)]),"#dbe3e8",0.25)
+gargolas = _metal(join([_bar((s*0.15,t*0.15,1.22),(s*0.21,t*0.21,1.245),0.014,6) for s in (-1,1) for t in (-1,1)]),"#dbe3e8",0.25)

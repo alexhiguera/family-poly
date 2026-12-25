@@ -1,0 +1,13 @@
+# tris: 9000
+# Puente levadizo con dos torres goticas y pasarela alta; luz 2,1 en X
+_tx=0.42; _z=0.20; _h=0.62
+_torre = join([_bx(0.20,0.26,_h-_z,s*_tx,0,_z,0.004) for s in (-1,1)])
+torres = _stone(join([_bx(0.20,0.085,_h+0.24,s*_tx,t*0.0875,-0.24,0.004) for s in (-1,1) for t in (-1,1)]+[_raw(0.20,0.10,0.24,s*_tx,0,0.42) for s in (-1,1)]),"#d9c9a3")
+pilas = _stone(join([_bx(0.30,0.46,0.20,s*_tx,0,-0.26,0.03) for s in (-1,1)]+[_bx(0.10,0.34,_z+0.02,s*1.0,0,0) for s in (-1,1)]+[_bx(0.10,0.30,0.17,s*0.93,0,_z) | cut(_raw(0.3,0.17,0.13,s*0.93,0,_z-0.01)) for s in (-1,1)]),"#b9a988")
+torrecillas = _stone(join([_col(0.026,_h+0.07,s*_tx+u*0.10,t*0.13,0,8) for s in (-1,1) for u in (-1,1) for t in (-1,1)]+[_raw(0.215,0.275,0.014,s*_tx,0,z) for s in (-1,1) for z in (0.42,0.545,_h-0.01)]),"#efe2c0")
+tejados = _paint(join([_pyr(0.20,0.20,s*_tx,0,_h) | scale(1,1,1) for s in (-1,1)]+[cone(0.030,0.002,0.10,segs=8) | move(s*_tx+u*0.10,t*0.13,_h+0.12) for s in (-1,1) for u in (-1,1) for t in (-1,1)]),"#54707f",0.5)
+remates = _metal(join([_col(0.005,0.10,s*_tx,0,_h+0.18,6) for s in (-1,1)]+[sphere(0.012,segs=8,rings=5) | move(s*_tx,0,_h+0.28) for s in (-1,1)]),"#e3b34a",0.3)
+ventanas = _glass(join(_arcs(0.034,0.085,[s*_tx+dx for s in (-1,1) for dx in (-0.035,0.035)],[0.44],-0.13),_arcs(0.034,0.085,[s*_tx+dx for s in (-1,1) for dx in (-0.035,0.035)],[0.44],0.13),_wy(0.05,0.10,[-_tx,_tx],[0.28],-0.13),_wy(0.05,0.10,[-_tx,_tx],[0.28],0.13),_arcsx(0.045,0.085,[-0.03,0.03],[0.555-0.11],_tx+0.10),_arcsx(0.045,0.085,[-0.03,0.03],[0.555-0.11],-_tx-0.10)))
+azul = _paint(join([_raw(0.66,0.014,0.013,0,t*0.075,z) for t in (-1,1) for z in (0.485,0.555)]+[_raw(0.66,0.16,0.010,0,0,0.478)]+[_bar((-0.32+0.08*i,t*0.075,0.49+0.07*(i%2)),(-0.24+0.08*i,t*0.075,0.56-0.07*(i%2)),0.005,4) for i in range(8) for t in (-1,1)]+[tube([(s*(0.52+0.48*k),t*0.13,0.50-0.42*k+0.30*k*k-0.14*k*(1-k)) for k in linspace(0,1,9)],r=0.013,segs=6) for s in (-1,1) for t in (-1,1)]+[_raw(2.1,0.014,0.045,0,t*0.135,_z+0.012) for t in (-1,1)]),"#3f8fc9",0.4)
+blanco = _paint(join([_bar((s*(0.52+0.48*k),t*0.13,_z+0.03),(s*(0.52+0.48*k),t*0.13,0.50-0.42*k+0.30*k*k-0.14*k*(1-k)),0.004,4) for k in linspace(0.12,0.9,7) for s in (-1,1) for t in (-1,1)]),"#f4f8fa",0.4)
+calzada = _paint(_raw(2.1,0.26,0.022,0,0,_z),"#59656b",0.9)

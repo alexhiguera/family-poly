@@ -1,0 +1,11 @@
+# Torre de vidrio de ocho facetas: base cuadrada que gira 45 grados hasta la cubierta
+_a=0.215; _b=0.205; _z0=0.20; _z1=1.72
+_q0=[(-_a,-_a),(0,-_a),(_a,-_a),(_a,0),(_a,_a),(0,_a),(-_a,_a),(-_a,0)]
+_q1=[(-_b/2,-_b/2),(0,-_b),(_b/2,-_b/2),(_b,0),(_b/2,_b/2),(0,_b),(-_b/2,_b/2),(-_b,0)]
+def _q(k,s=1) = [((_q0[i][0]*(1-k)+_q1[i][0]*k)*s,(_q0[i][1]*(1-k)+_q1[i][1]*k)*s) for i in range(8)]
+def _z(k) = _z0+(_z1-_z0)*k
+ventanas = _glass(loft([[(p[0],p[1],_z(k)) for p in _q(k)] for k in (0,0.25,0.5,0.75,1)]),"#4f9cc4")
+forjados = _paint(join([extrude2d(_q(k,1.012),_z(k),_z(k)+0.008) for k in linspace(0.05,0.95,19)]+[extrude2d(_q(1,1.03),_z1-0.01,_z1+0.035)]),"#d9ecf5",0.35)
+aristas = _metal(join([_bar((_q0[i][0],_q0[i][1],_z0),(_q1[j%8][0],_q1[j%8][1],_z1),0.007,5) for i in (0,2,4,6) for j in (i+7,i+1)]),"#f0f6fa",0.25)
+base = _paint(join([_bx(0.45,0.45,_z0+0.005)]+[_raw(0.012,0.46,0.17,x,0,0.015) for x in _span(9,0.42)]+[_raw(0.46,0.012,0.17,0,y,0.015) for y in _span(9,0.42)]),"#bcd3de",0.3)
+antena = _metal(join(cyl(0.10,0.02,z0=_z1+0.035,segs=20),_col(0.014,0.30,0,0,_z1+0.05,8),_col(0.006,0.10,0,0,_z1+0.34,6)),"#e6edf1")

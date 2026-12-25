@@ -1,0 +1,14 @@
+# Edificio curvo de pantallas con fuente del arquero alado
+_h=0.44
+def _pl(r) = [(-0.28,0.26),(-0.28,-0.02)]+[(-0.28+r*0+0.56*k,-0.02-0.13*sin(pi*k)) for k in linspace(0.06,0.94,11)]+[(0.28,-0.02),(0.28,0.26)]
+muros = _stone(extrude2d(_pl(1),0,_h),"#e9dfc8")
+molduras = _stone(join([extrude2d(offset2d(_pl(1),0.012),z,z+0.016) for z in (0.12,_h-0.01)]),"#fbf5e4")
+def _pan(k0,k1,z0,z1) = sheet(rows=[[(-0.28+0.56*k,-0.033-0.13*sin(pi*k),z) for k in linspace(k0,k1,6)] for z in (z0,z1)],t=0.012)
+rotulo = _pan(0.10,0.36,0.15,0.40) | mat("rotulo_azul",color="#2fb4e8",roughness=0.3,wear=0)
+rojo = _pan(0.375,0.63,0.28,0.40) | mat("luz_roja",color="#e8384a",roughness=0.3,wear=0)
+ambar = _pan(0.375,0.63,0.15,0.268) | mat("luz_ambar",color="#ffc531",roughness=0.3,wear=0)
+verde = _pan(0.645,0.90,0.15,0.40) | mat("luz_verde",color="#35c98a",roughness=0.3,wear=0)
+ventanas = _glass(join(_wx(0.045,0.08,[0.04,0.12,0.20],[0.02,0.16,0.30],0.28),_wx(0.045,0.08,[0.04,0.12,0.20],[0.02,0.16,0.30],-0.28),_wy(0.045,0.08,_span(6,0.52),[0.02,0.16,0.30],0.26),[_raw(0.05,0.014,0.085,-0.28+0.56*k,-0.023-0.13*sin(pi*k),0.018) for k in linspace(0.12,0.88,8)]))
+tejado = _paint(join(_bx(0.44,0.18,0.05,0,0.12,_h+0.004),_dome(0.05,0.06,0.20,0.10,_h+0.05,14)),"#66757e",0.6)
+fuente = _paint(join(cyl(0.10,0.018,z0=0,segs=8) | move(0,-0.30,0),cyl(0.07,0.03,z0=0.018,segs=8) | move(0,-0.30,0),cone(0.05,0.018,0.09,segs=8) | move(0,-0.30,0.09),cone(0.02,0.045,0.02,segs=10) | move(0,-0.30,0.142)),"#8a7a55",0.5)
+arquero = _metal(join(tube([(0.012,-0.30,0.152),(0.0,-0.30,0.185),(-0.008,-0.30,0.225)],r=[0.006,0.009,0.011],segs=7),sphere(0.012,segs=8,rings=6) | move(-0.012,-0.30,0.243),_bar((-0.008,-0.30,0.222),(-0.045,-0.305,0.230),0.005,5),tube([(-0.050,-0.305,0.262),(-0.060,-0.305,0.230),(-0.050,-0.305,0.198)],r=0.003,segs=4),[sheet(rows=[[(0.0,-0.30+s*0.005,0.225),(0.02,-0.30+s*0.02,0.25)],[(0.004,-0.30+s*0.005,0.21),(0.045,-0.30+s*0.03,0.235)]],t=0.004) for s in (-1,1)]),"#dfe7ec",0.3)

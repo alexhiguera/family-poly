@@ -1,0 +1,13 @@
+# Teatro redondo de madera y techo de paja, abierto en el centro
+_n=16; _r=0.30; _h=0.30
+muros = _paint(cyl(_r,_h,z0=0,segs=_n) | cut(cyl(0.17,2,segs=_n)),"#fbf1da",0.8)
+vigas = _paint(join([_bar((_r*1.0*cos(2*pi*i/_n),_r*1.0*sin(2*pi*i/_n),0),(_r*cos(2*pi*i/_n),_r*sin(2*pi*i/_n),_h),0.011,4) for i in range(_n)]+[_bar((_r*cos(2*pi*i/_n),_r*sin(2*pi*i/_n),z),(_r*cos(2*pi*(i+1)/_n),_r*sin(2*pi*(i+1)/_n),z),0.009,4) for i in range(_n) for z in (0.02,0.11,0.20,0.29)]+[_bar((_r*0.99*cos(2*pi*i/_n),_r*0.99*sin(2*pi*i/_n),0.11),(_r*0.99*cos(2*pi*(i+1)/_n),_r*0.99*sin(2*pi*(i+1)/_n),0.20),0.007,4) for i in range(0,_n,2)]),"#5b3a24",0.8)
+paja = _paint(revolve([(0.345,_h-0.012),(0.345,_h+0.012),(0.245,_h+0.115),(0.150,_h+0.028),(0.150,_h-0.002)],segs=_n),"#c9a55a",0.95)
+patio = _paint(cyl(0.175,0.012,z0=0,segs=_n),"#cdb98c",0.9)
+escenario = _paint(join(_bx(0.20,0.14,0.06,0,0.09,0),_raw(0.20,0.04,0.20,0,0.15,0.06)),"#a5703f",0.7)
+caseta = _paint(join(_bx(0.17,0.12,0.12,0,0.17,_h+0.04),[_col(0.010,0.24,s*0.07,0.045,0.06,8) for s in (-1,1)]),"#fbf1da",0.8)
+tejadillo = _paint(_gable(0.20,0.18,0.08,_h+0.155,1) | rot(0,0,0) | move(0,0.16,0),"#c9a55a",0.95)
+ventanas = _glass(join([_raw(0.036,0.014,0.045,0,-_r*0.983,z) | rot(0,0,360*(i+0.5)/_n) for i in range(_n) for z in (0.135,0.225)]))
+puerta = _paint(_arcw(0.08,0.095,0.03) | rot(0,0,360*0.5/_n) | move(0.057,-_r*0.965,0),"#8c2f24",0.5)
+bandera = _paint(_raw(0.06,0.004,0.038,0.032,0.16,_h+0.30),"#c8252f",0.6)
+asta = _metal(_col(0.004,0.12,0,0.16,_h+0.225,5),"#e3b34a",0.3)

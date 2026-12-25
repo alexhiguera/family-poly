@@ -1,0 +1,10 @@
+# Edificio en cuna con proa redondeada
+_h=0.80
+def _pl(d) = [(-0.05-d,-0.40),(-0.03,-0.425-d),(0.03,-0.425-d),(0.05+d,-0.40),(0.26+d,0.36+d),(-0.26-d,0.36+d)]
+_zs=[0.17+0.085*i for i in range(7)]
+_ys=_span(9,0.70)
+muros = _stone(extrude2d(_pl(0),0,_h),"#e6cfa3")
+molduras = _stone(join([extrude2d(_pl(0.012),z,z+0.016) for z in (0.14,0.40,0.655)]+[extrude2d(_pl(0.012),0,0.03),extrude2d(_pl(0.022),_h-0.03,_h-0.01),extrude2d(_pl(0.04),_h-0.01,_h+0.022),extrude2d(_pl(-0.02),_h+0.02,_h+0.045)]),"#f7ead0")
+_lado = join(_wx(0.042,0.055,_ys,_zs,0),_wx(0.055,0.095,_ys,[0.036],0)) | rot(0,0,-15.45) | move(0.155,-0.02,0)
+ventanas = _glass(join(_lado,_lado | scale(-1,1,1),_wy(0.045,0.055,_span(6,0.48),_zs,0.36),_wy(0.055,0.095,_span(5,0.48),[0.036],0.36),_wy(0.035,0.055,[0],_zs,-0.425)))
+toldo = _paint(join(_raw(0.09,0.05,0.09,0,-0.43,0),_raw(0.11,0.07,0.012,0,-0.435,0.09)),"#2f6b4a")

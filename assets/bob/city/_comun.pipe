@@ -26,3 +26,8 @@ def _bar(a,b,r=0.008,n=6) = tube([a,b],r=r,segs=n)
 def _col(r,h,x,y,z,n=10) = cyl(r,h,z0=0,segs=n) | move(x,y,z)
 def _dome(r,h,x,y,z,n=24) = revolve([(r*cos(pi/2*i/7),h*sin(pi/2*i/7)) for i in range(7)]+[(0,h),(0,0)],segs=n) | move(x,y,z)
 def _pyr(s,h,x,y,z) = cone(s*0.7071,0.002,h,segs=4) | rot(0,0,45) | move(x,y,z+h/2)
+# rascacielos: tiras verticales de vidrio en las cuatro caras y forjados que las cruzan cada p, entre z0 y z1
+def _tiras(a,b,z0,z1,nx,ny,w=0.028) = join(_wy(w,z1-z0,_span(nx,a*0.94),[z0],-b/2),_wy(w,z1-z0,_span(nx,a*0.94),[z0],b/2),_wx(w,z1-z0,_span(ny,b*0.94),[z0],a/2),_wx(w,z1-z0,_span(ny,b*0.94),[z0],-a/2))
+def _bandas(a,b,z0,z1,p=0.055,h=0.02) = join([_raw(a+0.018,b+0.018,h,0,0,z0+p*(i+1)) for i in range(int((z1-z0)/p+0.01))])
+# rueda de feria vista de frente, con el eje en (0,y,z)
+def _aro(r,y,z,g=0.008) = tube([(r*cos(pi*i/18),y,z+r*sin(pi*i/18)) for i in range(37)],r=g,segs=5)

@@ -1,0 +1,8 @@
+# Central de ladrillo con cuatro chimeneas blancas
+_w=0.66; _d=0.40; _h=0.36
+muros = _paint(join(_bx(_w-0.10,_d-0.06,_h),[_bx(0.15,0.13,_h+0.10,s*0.26,t*0.145) for s in (-1,1) for t in (-1,1)],[_bx(0.115,0.10,0.06,s*0.26,t*0.145,_h+0.095) for s in (-1,1) for t in (-1,1)]),"#a85a3e",0.85)
+bandas = _stone(join([_raw(0.162,0.142,0.012,s*0.26,t*0.145,z) for s in (-1,1) for t in (-1,1) for z in (0.30,_h+0.09)]+[_raw(_w-0.09,_d-0.05,0.016,0,0,_h-0.012)]+[_raw(0.012,0.012,_h-0.06,x,t*(_d/2-0.030),0.03) for x in _span(9,0.38) for t in (-1,1)]),"#d9a983")
+chimeneas = _paint(join([cone(0.045,0.034,0.44,segs=16) | move(s*0.26,t*0.145,_h+0.37) for s in (-1,1) for t in (-1,1)]+[_col(0.040,0.018,s*0.26,t*0.145,_h+0.575,16) for s in (-1,1) for t in (-1,1)]+[_col(0.050,0.02,s*0.26,t*0.145,_h+0.15,16) for s in (-1,1) for t in (-1,1)]),"#f6efdf",0.6)
+bocas = _paint(join([_col(0.028,0.004,s*0.26,t*0.145,_h+0.591,12) for s in (-1,1) for t in (-1,1)]),"#3a3f44")
+ventanas = _glass(join(_wy(0.026,0.22,_span(8,0.338),[0.07],-_d/2+0.03),_wy(0.026,0.22,_span(8,0.338),[0.07],_d/2-0.03),_wx(0.05,0.18,[0],[0.09],_w/2-0.05),_wx(0.05,0.18,[0],[0.09],-_w/2+0.05),_wy(0.018,0.10,[s*0.26+dx for s in (-1,1) for dx in (-0.03,0,0.03)],[0.32],-0.21)))
+cubierta = _glass(_gable(_w-0.24,0.18,0.05,_h,1),"#7fb3c8")

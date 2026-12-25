@@ -1,0 +1,6 @@
+# Torre moderna de vidrio oscuro y montantes claros
+_a=0.38; _b=0.30; _h=1.30
+ventanas = _glass(_bx(_a,_b,_h-0.14,0,0,0.13),"#2d6385")
+montantes = _metal(join([_raw(0.009,_b+0.022,_h-0.13,x,0,0.13) for x in _span(8,_a)]+[_raw(_a+0.022,0.009,_h-0.13,0,y,0.13) for y in _span(6,_b)]+[_raw(_a+0.014,_b+0.014,0.012,0,0,0.13+0.073*i) for i in range(17)]),"#dbe4ea",0.3)
+nucleo = _paint(join(_raw(_a-0.10,_b-0.08,0.14),_raw(_a+0.02,_b+0.02,0.022,0,0,_h-0.01),_raw(0.18,0.14,0.05,0.03,0.02,_h),_raw(_a+0.16,_b+0.16,0.012)),"#c4ced4")
+pilares = _paint(join([_raw(0.022,0.022,0.13,x,y) for x in (-0.17,-0.057,0.057,0.17) for y in (-0.13,0.13)]),"#f1f5f7",0.4)

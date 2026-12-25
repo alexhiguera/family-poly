@@ -1,0 +1,13 @@
+# Tres casas adosadas con escalinata
+_w=0.20; _d=0.36; _h=0.44
+_xs=[-0.20,0,0.20]
+_c=["#8c4a36","#a8613f","#7a4a3c"]
+_zs=[0.17,0.27,0.365]
+muro_1 = _paint(_bx(_w,_d,_h,-0.20),"#8c4a36",0.8)
+muro_2 = _paint(_bx(_w,_d,_h+0.02,0),"#b06a45",0.8)
+muro_3 = _paint(_bx(_w,_d,_h,0.20),"#76483d",0.8)
+cornisas = _paint(join([_raw(_w-0.004,0.05,0.03,x,-_d/2-0.012,_h-0.012+(0.02 if x==0 else 0)) for x in _xs]+[_raw(0.05,0.018,0.012,x+dx,-_d/2-0.008,z-0.016) for x in _xs for dx in (-0.055,0.055) for z in _zs]+[_raw(0.07,0.03,0.014,x-0.045,-_d/2-0.012,0.155) for x in _xs]),"#4b2f28",0.7)
+escaleras = _stone(join([_raw(0.066,0.028,0.055-0.012*i,x-0.045,-_d/2-0.014-0.026*i) for x in _xs for i in range(4)]),"#b98c6c")
+ventanas = _glass(join(_wy(0.042,0.065,[x+dx for x in _xs for dx in (-0.055,0.055)],_zs,-_d/2),_wy(0.042,0.075,[x+0.05 for x in _xs],[0.055],-_d/2),_wy(0.045,0.065,_span(6,0.58),_zs,_d/2),_wx(0.045,0.065,[-0.09,0.09],_zs,0.30),_wx(0.045,0.065,[-0.09,0.09],_zs,-0.30)))
+puertas = _paint(_wy(0.044,0.092,[x-0.045 for x in _xs],[0.057],-_d/2),"#2f7d5b",0.5)
+tejado = _paint(join([_raw(0.05,0.05,0.07,x+0.05,0.10,_h) for x in _xs]),"#9b5a44")

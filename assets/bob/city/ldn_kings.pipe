@@ -1,0 +1,12 @@
+# Estacion de ladrillo claro con dos grandes arcos y reloj
+_w=0.80; _h=0.46; _y=-0.20
+muros = _paint(join(_bx(_w,0.10,_h,0,_y+0.05),_bx(_w-0.02,0.34,0.26,0,0.06),_bx(0.12,0.12,0.14,0,_y+0.05,_h)),"#d9b06a",0.85)
+naves = _glass(join([extrude2d([(0.165*cos(pi*i/14),0.165*sin(pi*i/14)) for i in range(15)],-0.18,0.18) | rot(90,0,0) | move(s*0.19,0.05,0.255) for s in (-1,1)]),"#86bcd0")
+costillas = _paint(join([tube([(s*0.19+0.168*cos(pi*i/10),y,0.255+0.168*sin(pi*i/10)) for i in range(11)],r=0.006,segs=4) for s in (-1,1) for y in (-0.06,0.02,0.10,0.18,0.23)]),"#f4f8fa",0.4)
+molduras = _stone(join([_raw(_w+0.02,0.12,0.018,0,_y+0.05,z) for z in (0.13,_h-0.008)]+[_raw(0.03,0.025,_h,x,_y-0.004) for x in (-0.385,0,0.385)]+[_raw(0.14,0.14,0.016,0,_y+0.05,_h+0.135)]+[tube([(s*0.19+0.155*cos(pi*i/12),_y-0.004,0.225+0.155*sin(pi*i/12)) for i in range(13)],r=0.010,segs=5) for s in (-1,1)]),"#f1dfb4")
+ventanas = _glass(join([_arcw(0.29,0.24,0.016) | move(s*0.19,_y,0.135) for s in (-1,1)]+[_wy(0.055,0.09,[s*0.19+dx for s in (-1,1) for dx in (-0.11,-0.037,0.037,0.11)],[0.02],_y),_wx(0.05,0.08,_span(4,0.32),[0.08],0.39),_wx(0.05,0.08,_span(4,0.32),[0.08],-0.39)]))
+parteluces = _paint(join([_raw(0.010,0.022,0.21,s*0.19+dx,_y-0.001,0.14) for s in (-1,1) for dx in (-0.09,-0.03,0.03,0.09)]+[_raw(0.28,0.022,0.008,s*0.19,_y-0.001,0.225) for s in (-1,1)]),"#f7efdc",0.5)
+reloj = _paint(cyl(0.040,0.126,axis=y,segs=20) | move(0,_y+0.05,_h+0.07),"#fffdf2",0.3)
+agujas = _paint(join(_raw(0.006,0.004,0.030,0,_y-0.015,_h+0.07),_raw(0.022,0.004,0.006,0.010,_y-0.015,_h+0.067)),"#20262c")
+tejadillo = _paint(_pyr(0.14,0.09,0,_y+0.05,_h+0.15),"#5d6e78",0.5)
+marquesina = _paint(_raw(0.70,0.07,0.010,0,_y-0.035,0.118),"#2a5fa8",0.4)

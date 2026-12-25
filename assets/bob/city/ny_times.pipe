@@ -1,0 +1,11 @@
+# Edificio en esquina cubierto de pantallas
+_h=1.02; _y=-0.17
+muros = _paint(join(_bx(0.30,0.34,_h),_bx(0.20,0.24,0.10,0,0,_h)),"#5d6a78",0.6)
+marcos = _metal(join([_raw(0.31,0.02,0.012,0,_y-0.012,z) for z in (0.14,0.36,0.60,0.79,0.99)]+[_raw(0.02,0.35,0.012,s*0.155,0,z) for s in (-1,1) for z in (0.14,0.40,0.66,0.92)]+[_col(0.006,0.24,0,0,_h+0.1,6)]),"#cfd8de")
+rotulo_1 = join(_raw(0.27,0.02,0.20,0,_y-0.012,0.153),_raw(0.02,0.29,0.24,0.155,0,0.155)) | mat("rotulo_azul",color="#2fb4e8",roughness=0.3,wear=0)
+luz_roja = join(_raw(0.27,0.02,0.22,0,_y-0.012,0.373),_raw(0.02,0.29,0.24,-0.155,0,0.415)) | mat("luz_roja",color="#e8384a",roughness=0.3,wear=0)
+luz_amarilla = join(_raw(0.27,0.02,0.17,0,_y-0.012,0.613),_raw(0.02,0.29,0.24,0.155,0,0.415)) | mat("luz_amarilla",color="#ffc531",roughness=0.3,wear=0)
+luz_verde = join(_raw(0.27,0.02,0.18,0,_y-0.012,0.803),_raw(0.02,0.29,0.24,-0.155,0,0.155),_raw(0.02,0.29,0.24,0.155,0,0.675)) | mat("luz_verde",color="#35c98a",roughness=0.3,wear=0)
+dibujos = _paint(join([_raw(0.036,0.005,0.05+0.035*(i%3),-0.096+0.048*i,_y-0.024,0.19) for i in range(5)]+[cyl(0.065,0.005,axis=y,segs=20) | move(0,_y-0.024,0.483),_raw(0.21,0.005,0.03,0,_y-0.024,0.70),_raw(0.15,0.005,0.03,0,_y-0.024,0.65)]+[_bar((-0.08+0.05*i,_y-0.023,0.85+0.05*(i%2)),(-0.03+0.05*i,_y-0.023,0.90-0.05*(i%2)),0.009,4) for i in range(3)]),"#ffffff",0.4)
+bola = _metal(sphere(0.045,segs=12,rings=8) | move(0,0,_h+0.31),"#ffe9a8",0.2)
+ventanas = _glass(join(_wy(0.05,0.10,_span(4,0.27),[0.02],_y),_wx(0.05,0.10,_span(4,0.31),[0.02],0.15),_wx(0.05,0.10,_span(4,0.31),[0.02],-0.15),_wy(0.045,0.05,_span(4,0.27),[0.18+0.09*i for i in range(9)],0.17)))

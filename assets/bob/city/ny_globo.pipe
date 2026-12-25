@@ -1,0 +1,10 @@
+# Globo terraqueo de acero sobre fuente redonda
+_r=0.27; _z=0.40
+def _pun(la,lo,k=1.0) = (k*_r*cos(radians(la))*cos(radians(lo)),k*_r*cos(radians(la))*sin(radians(lo)),_z+k*_r*sin(radians(la)))
+acero = _metal(join([tube([_pun(la,20*i) for i in range(19)],r=0.007,segs=5) for la in (-54,-27,0,27,54)]+[tube([_pun(-90+15*i,30*j) for i in range(13)],r=0.007,segs=5) for j in range(12)]),"#dfe7ec",0.3)
+_tierra=[(42,-100,24),(52,-112,20),(30,-98,14),(8,-66,13),(-10,-58,17),(-26,-64,11),(50,15,16),(18,8,20),(2,22,17),(-20,24,13),(56,60,26),(40,95,24),(24,80,13),(60,110,20),(-25,134,15)]
+continentes = _metal(join([sheet(rows=[[_pun(la+d*0.55*u*(1-0.35*v*v),lo+d*v*(1-0.35*u*u)/max(0.45,cos(radians(la))),1.02) for v in (-1,-0.5,0,0.5,1)] for u in (-1,-0.4,0.4,1)],t=0.008) for (la,lo,d) in _tierra]),"#c3cfd6",0.35)
+orbitas = _metal(join([torus(_r*1.16,0.005,segs=40,rings=5) | rot(a,b,0) | move(0,0,_z) for (a,b) in ((62,15),(-50,30),(12,-35))]),"#f0f5f7",0.25)
+pie = _metal(join([_bar((0.13*cos(2*pi*i/3+0.5),0.13*sin(2*pi*i/3+0.5),0.05),(0.02*cos(2*pi*i/3+0.5),0.02*sin(2*pi*i/3+0.5),0.15),0.018,6) for i in range(3)]),"#aab6bd")
+vaso = _stone(join(pipe(0.36,0.325,0.05,segs=36) | move(0,0,0.025),cyl(0.15,0.055,z0=0,segs=20)),"#ddd5c2")
+agua = _paint(cyl(0.33,0.032,z0=0,segs=36),"#4fb3d4",0.12)

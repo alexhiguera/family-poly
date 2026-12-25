@@ -1,0 +1,11 @@
+# tris: 7000
+# Torre ahusada con espiral de vidrio
+_h=1.24
+def _r(z) = 0.175+0.055*sin(pi*min(1,z/0.95)) if z<0.50 else 0.2295*sqrt(max(0.0004,1-((z-0.50)/(_h-0.50))**2.3))
+_zs=[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.08,1.15,1.20,1.235]
+ventanas = _glass(revolve([(0,0)]+[(_r(z),z) for z in _zs]+[(0,_h)],segs=30),"#5fa3b5")
+def _hel(a,d) = tube([((_r(z)+0.003)*cos(a+d*z*2.1),(_r(z)+0.003)*sin(a+d*z*2.1),z) for z in linspace(0.02,1.19,14)],r=0.0065,segs=4)
+espirales = _paint(join([_hel(2*pi*i/9,d) for i in range(9) for d in (-1,1)]),"#eef5f7",0.35)
+oscuras = _glass(join([sheet(rows=[[((_r(z)+0.004)*cos(2*pi*i/6+z*2.1+u),(_r(z)+0.004)*sin(2*pi*i/6+z*2.1+u),z) for u in (0,0.17,0.35)] for z in linspace(0.06,1.12,12)],t=0.004) for i in range(6)]),"#23485c")
+aros = _paint(join([torus(_r(z)+0.003,0.004,segs=30,rings=4) | move(0,0,z) for z in (0.2,0.4,0.6,0.8,1.0)]+[torus(0.182,0.012,segs=30,rings=5) | move(0,0,0.012),_dome(0.062,0.022,0,0,_h-0.022,16)]),"#e2edf0",0.35)
+plaza = _stone(cyl(0.30,0.010,z0=0,segs=30),"#cfcabb")

@@ -1,0 +1,7 @@
+# Torre de ladrillo con retranqueos y deposito de agua
+_p=[(0.42,0.38,0,0.48,6,5),(0.34,0.30,0.48,0.78,5,4),(0.24,0.22,0.78,1.0,3,3)]
+muros = _paint(join([_bx(a,b,z1-z0+0.01,0,0,z0,0.005) for (a,b,z0,z1,n,m) in _p]+[_bandas(a,b,z0,z1-0.04,0.075,0.03) for (a,b,z0,z1,n,m) in _p]),"#b5654a",0.8)
+molduras = _stone(join([_raw(a+0.03,b+0.03,0.02,0,0,z1-0.008) for (a,b,z0,z1,n,m) in _p]+[_raw(0.435,0.395,0.02,0,0,0.115)]),"#eadcc0")
+ventanas = _glass(join([_tiras(a,b,z0+0.02,z1-0.02,n,m,0.036) for (a,b,z0,z1,n,m) in _p]))
+deposito = _paint(join(cyl(0.05,0.085,z0=1.06,segs=14),cone(0.056,0.004,0.045,segs=14) | move(0,0,1.167)),"#8b5e3c",0.85)
+patas = _metal(join([_bar((s*0.035,t*0.035,1.0),(s*0.03,t*0.03,1.07),0.006,5) for s in (-1,1) for t in (-1,1)]),"#4a5157")

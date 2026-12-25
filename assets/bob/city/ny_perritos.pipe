@@ -1,0 +1,11 @@
+# Carrito de perritos calientes con sombrilla
+carro = _metal(join(_bx(0.36,0.20,0.17,0,0,0.11,0.012),_raw(0.40,0.24,0.014,0,0,0.275)),"#dfe5e8",0.3)
+franja = _paint(join(_raw(0.366,0.206,0.075,0,0,0.145)),"#d8312b",0.4)
+ruedas = _paint(join(cyl(0.062,0.022,axis=y,segs=18,at=[(x,s*0.115,0.062) for x in (-0.11,0.11) for s in (-1,1)])),"#24282c",0.8)
+tapacubos = _paint(cyl(0.028,0.027,axis=y,segs=10,at=[(x,s*0.115,0.062) for x in (-0.11,0.11) for s in (-1,1)]),"#f5b81c",0.4)
+mastil = _metal(join(_col(0.009,0.42,0.06,0.03,0.28,8),_bar((-0.19,0,0.24),(-0.27,0,0.27),0.009,6)),"#b9c4ca")
+sombrilla_1 = _paint(join([extrude2d([(0,0),(0.25*cos(pi*i/4),0.25*sin(pi*i/4)),(0.25*cos(pi*(i+1)/4),0.25*sin(pi*(i+1)/4))],0,0.02) | deform(noise,amount=0,scale=1) for i in range(0)]+[loft([[(0.06,0.03,0.72),(0.06,0.03,0.715),(0.06,0.03,0.71)],[(0.06+0.26*cos(pi*i/4),0.03+0.26*sin(pi*i/4),0.60),(0.06+0.26*cos(pi*(i+1)/4),0.03+0.26*sin(pi*(i+1)/4),0.60),(0.06,0.03,0.60)]]) for i in range(0,8,2)]),"#f5b81c",0.6)
+sombrilla_2 = _paint(join([loft([[(0.06,0.03,0.72),(0.06,0.03,0.715),(0.06,0.03,0.71)],[(0.06+0.26*cos(pi*i/4),0.03+0.26*sin(pi*i/4),0.60),(0.06+0.26*cos(pi*(i+1)/4),0.03+0.26*sin(pi*(i+1)/4),0.60),(0.06,0.03,0.60)]]) for i in range(1,8,2)]),"#d8312b",0.6)
+pan = _paint(tube([(-0.17,-0.03,0.335),(-0.02,-0.03,0.335)],r=0.040,segs=12,cap="round"),"#e2a458",0.7)
+salchicha = _paint(tube([(-0.195,-0.045,0.362),(-0.095,-0.045,0.354),(0.005,-0.045,0.362)],r=0.022,segs=10,cap="round"),"#b5432c",0.4)
+mostaza = _paint(tube([(-0.175+0.018*i,-0.055+0.012*(i%2),0.385) for i in range(10)],r=0.006,segs=5),"#ffd23c",0.4)

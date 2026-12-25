@@ -1,0 +1,11 @@
+# Templo de las finanzas: seis columnas y fronton
+_w=0.58; _d=0.40; _y=-0.14
+_xs=_span(6,0.50)
+muros = _stone(join(_bx(_w,_d-0.06,0.50,0,0.05),_raw(_w,_d,0.12,0,0.02),_raw(_w+0.02,0.13,0.05,0,_y-0.015,0.385),_raw(_w+0.05,0.16,0.018,0,_y-0.015,0.432),_tri(0.60,0.105,0.12) | rot(0,0,90) | move(0,_y-0.015,0.448)),"#efe7d3")
+columnas = _stone(join([_col(0.022,0.265,x,_y-0.045,0.122,12) for x in _xs]+[_raw(0.056,0.056,0.012,x,_y-0.045,z) for x in _xs for z in (0.118,0.376)]),"#fffaf0")
+ventanas = _glass(join(_wy(0.50,0.25,[0],[0.125],_y+0.02),_wx(0.05,0.12,_span(4,0.32),[0.17,0.34],_w/2),_wx(0.05,0.12,_span(4,0.32),[0.17,0.34],-_w/2),_wy(0.05,0.12,_span(6,0.54),[0.17,0.34],0.22),_wy(0.05,0.08,[-0.17,0,0.17],[0.02],_y-0.04)))
+rejas = _stone(join([_raw(0.012,0.03,0.25,x,_y+0.02,0.125) for x in _span(5,0.40)]),"#d8ccb0")
+relieve = _stone(join([sphere(0.022,segs=8,rings=6) | move(x,_y-0.08,0.478+0.022*(1-abs(x)/0.2)) for x in _span(7,0.40)]),"#fffaf0")
+franjas_r = _paint(join([_raw(0.30,0.004,0.014,0,_y-0.078,0.182+0.028*i) for i in range(5)]),"#d8403a")
+franjas_b = _paint(join([_raw(0.30,0.004,0.014,0,_y-0.078,0.196+0.028*i) for i in range(4)]),"#ffffff")
+canton = _paint(_raw(0.12,0.006,0.075,-0.09,_y-0.078,0.233),"#2a4f9e")

@@ -1,0 +1,11 @@
+# Bloque de ladrillo con escalera de incendios y local a pie de calle
+_w=0.40; _d=0.36; _h=0.62
+_zs=[0.17+0.108*i for i in range(4)]
+_y=-_d/2
+muros = _paint(join(_bx(_w,_d,_h),_raw(0.10,0.10,0.07,0.08,0.06,_h)),"#c0523c",0.85)
+molduras = _stone(join([_raw(_w+0.05,_d+0.05,0.03,0,0,_h-0.025),_raw(_w+0.014,_d+0.014,0.018,0,0,0.135)]+[_raw(0.066,0.012,0.012,x,_y-0.006,z-0.012) for x in _span(4,0.38) for z in _zs]),"#ecdcbc")
+ventanas = _glass(join(_w4(0.048,0.07,_span(4,0.38),_span(3,0.34),_zs,_w,_d),_wy(0.13,0.085,[-0.10,0.11],[0.03],_y)))
+escalera = _paint(join([_raw(0.20,0.055,0.008,0,_y-0.032,z-0.012) for z in _zs]+[_raw(0.20,0.005,0.005,0,_y-0.058,z+0.03) for z in _zs]+[_raw(0.005,0.005,0.045,x,_y-0.058,z-0.012) for x in (-0.098,-0.05,0,0.05,0.098) for z in _zs]+[_bar((-0.08*(-1)**i,_y-0.045,_zs[i]-0.008),(0.08*(-1)**i,_y-0.045,_zs[i+1]-0.008),0.006,4) for i in range(3)]),"#23282c",0.6)
+toldo_v = _paint(join([_raw(0.044,0.07,0.012,x,_y-0.035,0.122) for x in (-0.176,0.044)]),"#2f9e5a")
+toldo_b = _paint(join([_raw(0.044,0.07,0.012,x,_y-0.035,0.122) for x in (-0.132,0.0,0.088)]),"#fff7ea")
+toldo_r = _paint(join([_raw(0.044,0.07,0.012,x,_y-0.035,0.122) for x in (-0.088,-0.044,0.132,0.176)]),"#d8403a")

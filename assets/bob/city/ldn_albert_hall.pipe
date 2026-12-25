@@ -1,0 +1,9 @@
+# Auditorio ovalado de ladrillo rojo con friso y cupula de vidrio
+def _e(k) = ellipse2d(0.34*k,0.29*k)
+muros = _paint(extrude2d(_e(1),0,0.30),"#c0553a",0.85)
+friso = _stone(join([extrude2d(_e(1.035),0.085,0.10),extrude2d(_e(1.06),0.215,0.232),extrude2d(_e(1.02),0.236,0.285),extrude2d(_e(1.05),0.292,0.31)]+[_bx(0.17,0.06,0.13,0,-0.30,0)]),"#f0dcb4")
+figuras = _paint(join([_raw(0.018,0.010,0.034,0.349*cos(2*pi*i/36),0.299*sin(2*pi*i/36),0.243) for i in range(36)]),"#8c3a2a",0.8)
+cupula = _glass(loft([[(0.325*cos(pi/2*k)*cos(2*pi*i/28),0.275*cos(pi/2*k)*sin(2*pi*i/28),0.30+0.125*sin(pi/2*k)) for i in range(28)] for k in (0,0.2,0.4,0.6,0.8,0.95)]),"#7fb3c8")
+nervios = _paint(join([tube([(0.328*cos(pi/2*k)*cos(2*pi*i/16),0.278*cos(pi/2*k)*sin(2*pi*i/16),0.302+0.127*sin(pi/2*k)) for k in (0,0.2,0.4,0.6,0.8,0.95)],r=0.006,segs=4) for i in range(16)]+[cyl(0.04,0.03,z0=0.415,segs=12)]),"#eef3f5",0.4)
+ventanas = _glass(join([_arcw(0.040,0.095,0.02) | rot(0,0,degrees(atan2(0.29*sin(2*pi*(i+0.5)/20),0.34*cos(2*pi*(i+0.5)/20)))+90) | move(0.338*cos(2*pi*(i+0.5)/20),0.288*sin(2*pi*(i+0.5)/20),0.11) for i in range(20)]+[_arcs(0.036,0.095,[-0.05,0,0.05],[0.01],-0.332)]))
+escalones = _stone(join([_raw(0.24-0.02*i,0.09-0.02*i,0.010,0,-0.36+0.01*i,0.010*i) for i in range(3)]),"#d8cba9")

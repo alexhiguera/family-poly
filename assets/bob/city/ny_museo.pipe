@@ -1,0 +1,7 @@
+# Museo en espiral: anillos blancos que crecen hacia arriba
+_x=0.10
+anillos = _paint(join([cone(0.150+0.022*i,0.168+0.022*i,0.085,segs=32) | move(_x,-0.02,0.115+0.112*i) for i in range(5)]+[_bx(0.66,0.36,0.07,0,0.02,0.0,0.012),_bx(0.24,0.26,0.20,-0.20,0.04,0.07,0.02),_bx(0.24,0.26,0.035,-0.20,0.04,0.295,0.016)]),"#fbf8f0",0.5)
+ventanas = _glass(join([cyl(0.146+0.022*i,0.03,z0=0.156+0.112*i,segs=28) | move(_x,-0.02,0) for i in range(4)]+[_raw(0.225,0.245,0.03,-0.20,0.04,0.268),_wy(0.05,0.045,_span(7,0.60),[0.012],-0.16)]+[_dome(0.13,0.05,_x,-0.02,0.60,20)]),"#3f7f9c")
+torre = _paint(_bx(0.20,0.14,0.80,-0.12,0.24,0,0.006),"#d8d2c4",0.6)
+juntas = _paint(join([_raw(0.206,0.146,0.008,-0.12,0.24,0.10*i) for i in range(1,8)]),"#b9b1a0")
+nervios = _paint(join([_bar((_x,-0.02,0.655),(_x+0.132*cos(pi*i/4),-0.02+0.132*sin(pi*i/4),0.605),0.005,4) for i in range(8)]),"#ffffff",0.4)

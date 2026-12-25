@@ -1,0 +1,7 @@
+# Arco de triunfo de marmol en una plaza ajardinada
+_w=0.50; _t=0.18; _h=0.46
+def _hue(w,h,n=12) = [(-w/2,-0.01),(w/2,-0.01)]+[(w/2*cos(pi*i/n),h-w/2+w/2*sin(pi*i/n)) for i in range(n+1)]
+piedra = _stone(join(extrude2d([(-_w/2,0),(_w/2,0),(_w/2,_h),(-_w/2,_h)],-_t/2,_t/2) | rot(90,0,0) | cut(extrude2d(_hue(0.23,0.33),-0.3,0.3) | rot(90,0,0)),_raw(_w+0.05,_t+0.05,0.022,0,0,_h-0.06),_raw(_w+0.03,_t+0.03,0.022,0,0,_h),_raw(_w-0.02,_t-0.02,0.05,0,0,_h+0.02)),"#f4efe2")
+relieves = _stone(join([_raw(0.10,_t+0.022,0.012,s*0.19,0,z) for s in (-1,1) for z in (0.10,0.19)]+[_raw(0.055,0.03,0.085,s*0.19,-_t/2-0.006,0.105) for s in (-1,1)]+[cyl(0.02,_t+0.02,axis=y,segs=14,at=[(s*0.19,0,0.30) for s in (-1,1)])]+[_raw(0.035,_t+0.03,0.05,0,0,0.325)]+[_raw(0.022,_t+0.014,0.026,x,0,_h-0.034) for x in _span(9,_w)]),"#dcd3bd")
+suelo = _stone(cyl(0.36,0.014,z0=0,segs=28),"#d5c7a5")
+cesped = _paint(join([_bx(0.15,0.12,0.026,s*0.21,t*0.20,0.01,0.01) for s in (-1,1) for t in (-1,1)]),"#6fb04e",0.9)

@@ -1,0 +1,10 @@
+# Lamina art deco escalonada con pista de hielo delante
+_p=[(0.22,0.17,0,1.42,4,2),(0.36,0.15,0,1.22,7,2),(0.50,0.13,0,0.86,9,2)]
+_y=0.12
+muros = _stone(join([_bx(a,b,z1,0,_y,0,0.005) for (a,b,z0,z1,n,m) in _p]+[_bandas(a,b,0.02,z1-0.04,0.07,0.018) | move(0,_y,0) for (a,b,z0,z1,n,m) in _p]+[_bx(0.60,0.24,0.14,0,_y)]),"#d9cdb8")
+ventanas = _glass(join([_tiras(a,b,0.15,z1-0.03,n,m,0.026) | move(0,_y,0) for (a,b,z0,z1,n,m) in _p]+[_wy(0.05,0.09,_span(8,0.56),[0.02],_y-0.12)]))
+plaza = _stone(join(_raw(0.62,0.20,0.015,0,-0.17),_raw(0.44,0.012,0.03,0,-0.265),_raw(0.44,0.012,0.03,0,-0.095),_raw(0.012,0.17,0.03,-0.215,-0.18),_raw(0.012,0.17,0.03,0.215,-0.18)),"#c9b999")
+hielo = _paint(_raw(0.42,0.16,0.006,0,-0.18,0.015),"#d3f0fa",0.15)
+estatua = _metal(join(sphere(0.024,segs=10,rings=6) | move(0,-0.055,0.085),_bar((-0.055,-0.055,0.05),(0.055,-0.055,0.062),0.013,6),_raw(0.03,0.03,0.045,0,-0.055)),"#e8b53c",0.3)
+banderas = _paint(join([_raw(0.004,0.03,0.022,x,-0.268+0.0,0.10) for x in _span(6,0.5)]),"#d8403a")
+mastiles = _metal(join([_col(0.003,0.11,x,-0.285,0.012,5) for x in _span(6,0.5)]),"#dfe5e8")
