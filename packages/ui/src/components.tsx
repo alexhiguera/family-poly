@@ -7,6 +7,7 @@ import {
   type OwnableTile,
   type Player,
   type PublicState,
+  placeAt,
   STATION_RENTS,
   tileAt,
 } from '@fp/game-engine';
@@ -161,19 +162,12 @@ function rentRows(t: OwnableTile): [string, string][] {
 }
 
 /** Escritura de una propiedad. `game` añade dueño y edificios actuales. */
-export function DeedCard({
-  tile,
-  game,
-  compact,
-}: {
-  tile: number;
-  game?: PublicState | null;
-  compact?: boolean;
-}) {
+export function DeedCard({ tile, game, compact }: { tile: number; game: PublicState; compact?: boolean }) {
   const t = tileAt(tile);
   if (!isOwnable(t)) return null;
-  const deed = game?.deeds[tile];
-  const owner = game?.players.find((p) => p.id === deed?.owner);
+  const place = placeAt(game.config.map, tile);
+  const deed = game.deeds[tile];
+  const owner = game.players.find((p) => p.id === deed?.owner);
   const active = deed?.owner && t.kind === 'street' && deed.level > 0 ? deed.level + 1 : -1;
   return (
     <article className={`deed ${deed?.mortgaged ? 'is-mortgaged' : ''}`} style={groupVars(tile)}>
@@ -185,9 +179,9 @@ export function DeedCard({
               ? 'Transporte'
               : 'Servicio'}
         </small>
-        <h3>{t.name}</h3>
+        <h3>{place.name}</h3>
       </header>
-      {!compact && <p className="deed-blurb">{t.blurb}</p>}
+      {!compact && <p className="deed-blurb">{place.blurb}</p>}
       <dl>
         {rentRows(t).map(([label, value], i) => (
           <div key={label} className={i === active ? 'on' : ''}>

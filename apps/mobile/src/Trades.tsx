@@ -7,13 +7,12 @@ import {
   playerOf,
   type Trade,
   type TradeSide,
-  tileAt,
   tilesOf,
   whyNotTrade,
   whyNotTradeTile,
 } from '@fp/game-engine';
 import { colorHex, euros } from '@fp/shared';
-import { Avatar, Button, Icon, tileColor } from '@fp/ui';
+import { Avatar, Button, Icon, tileColor, tileName } from '@fp/ui';
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { play } from './feedback.ts';
 import { type MyGame, useMyGame } from './useGame.ts';
@@ -120,7 +119,7 @@ function SideList({ game, side }: { game: PublicState; side: TradeSide }) {
       )}
       {side.tiles.map((n) => (
         <li key={n} style={{ '--gc': tileColor(n) } as CSSProperties} className="prop">
-          {tileAt(n).name}
+          {tileName(game, n)}
           {deedOf(game, n).mortgaged && <em>hipotecada</em>}
         </li>
       ))}
@@ -307,7 +306,7 @@ function SideEditor({
                     set({ ...side, tiles: on ? side.tiles.filter((x) => x !== n) : [...side.tiles, n] })
                   }
                 >
-                  {tileAt(n).name}
+                  {tileName(game, n)}
                   {why ? <em>con edificios</em> : deedOf(game, n).mortgaged && <em>hipotecada</em>}
                 </button>
               </li>

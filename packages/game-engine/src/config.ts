@@ -9,6 +9,7 @@ const BASE_RULES: GameConfig['rules'] = {
 };
 
 export const LONG_GAME: GameConfig = {
+  map: 'bilbao',
   mode: 'largo',
   initialCash: 1500,
   timeLimitMin: null,

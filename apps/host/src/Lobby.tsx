@@ -1,8 +1,9 @@
+import { MAPS } from '@fp/game-engine';
 import { colorHex, euros, MAX_PLAYERS, MIN_PLAYERS, type RoomView } from '@fp/shared';
 import { Avatar, Button, Icon, Modal, request } from '@fp/ui';
 import { type CSSProperties, lazy, Suspense, useState } from 'react';
 import { JoinCard } from './JoinCard.tsx';
-import { ConfigForm } from './NewGame.tsx';
+import { ConfigForm, MapPicker } from './NewGame.tsx';
 import { attempt, closeRoom, useNav } from './nav.ts';
 
 const TokenShowcase = lazy(() => import('@fp/renderer-3d').then((m) => ({ default: m.TokenShowcase })));
@@ -90,7 +91,7 @@ export function Lobby({ room }: { room: RoomView }) {
         </ul>
         <div className="lobby-rules">
           <p>
-            <b>{config.mode === 'largo' ? 'Partida larga' : 'Partida rápida'}</b> ·{' '}
+            <b>{config.mode === 'largo' ? 'Partida larga' : 'Partida rápida'}</b> en {MAPS[config.map].name} ·{' '}
             {euros(config.initialCash)} para empezar ·{' '}
             {config.timeLimitMin ? `${config.timeLimitMin} minutos` : 'sin límite de tiempo'}
             {config.turnSeconds && ` · ${config.turnSeconds} s por decisión`}
@@ -126,6 +127,10 @@ export function Lobby({ room }: { room: RoomView }) {
       </section>
       {editing && (
         <Modal title="Ajustes de la partida" wide onClose={() => setEditing(false)}>
+          <MapPicker
+            map={config.map}
+            onChange={(map) => void attempt(() => request('host:config', { config: { ...config, map } }))}
+          />
           <ConfigForm
             config={config}
             onChange={(next) => void attempt(() => request('host:config', { config: next }))}

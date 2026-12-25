@@ -1,4 +1,4 @@
-import type { GameEvent, PlayerAction, PublicState } from '@fp/game-engine';
+import { type GameEvent, MAP_IDS, type MapId, type PlayerAction, type PublicState } from '@fp/game-engine';
 import { z } from 'zod';
 import { COLOR_IDS, TOKEN_IDS } from './catalog.ts';
 import { ANIMATION_SPEEDS } from './timing.ts';
@@ -41,6 +41,8 @@ export const playerActionSchema = z.discriminatedUnion('type', [
 ]) satisfies z.ZodType<PlayerAction>;
 
 export const configSchema = z.strictObject({
+  /** Las partidas guardadas antes de haber varios mapas no lo traen: son de Bilbao. */
+  map: z.enum(MAP_IDS).default('bilbao'),
   mode: z.enum(['largo', 'rapido']),
   initialCash: z.int().min(500).max(10_000),
   timeLimitMin: z.int().min(5).max(600).nullable(),
@@ -117,6 +119,7 @@ export interface GameSummary {
   id: string;
   code: string;
   status: RoomStatus;
+  map: MapId;
   mode: 'largo' | 'rapido';
   createdAt: number;
   updatedAt: number;

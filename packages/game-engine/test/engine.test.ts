@@ -7,6 +7,8 @@ import {
   createGame,
   DECKS,
   LONG_GAME,
+  MAP_IDS,
+  MAPS,
   netWorth,
   OWNABLE_TILES,
   publicState,
@@ -19,7 +21,7 @@ import { IDS, Table } from './helpers.ts';
 
 const none = { cash: 0, tiles: [], jailCards: 0 };
 const cardIndex = (deck: 'suerte' | 'cuadrilla', title: string) => {
-  const i = DECKS[deck].cards.findIndex((c) => c.title === title);
+  const i = MAPS.bilbao.decks[deck].cards.findIndex(([t]) => t === title);
   if (i < 0) throw new Error(title);
   return i;
 };
@@ -28,8 +30,29 @@ describe('preparación', () => {
   it('el tablero tiene 40 casillas correlativas y 28 propiedades', () => {
     expect(BOARD.map((t) => t.id)).toEqual(Array.from({ length: 40 }, (_, i) => i));
     expect(OWNABLE_TILES).toHaveLength(28);
-    expect(DECKS.suerte.cards).toHaveLength(16);
-    expect(DECKS.cuadrilla.cards).toHaveLength(16);
+    expect(DECKS.suerte).toHaveLength(16);
+    expect(DECKS.cuadrilla).toHaveLength(16);
+  });
+
+  it.each(MAP_IDS)('%s nombra las 40 casillas y sus cartas dicen a dónde llevan', (map) => {
+    const { places, decks } = MAPS[map];
+    expect(places).toHaveLength(40);
+    for (const deck of ['suerte', 'cuadrilla'] as const) {
+      expect(decks[deck].cards).toHaveLength(DECKS[deck].length);
+      DECKS[deck].forEach((effect, i) => {
+        const [, text] = decks[deck].cards[i]!;
+        if (effect.type === 'goto')
+          expect(text).toContain(places[effect.tile]![0].replace(/^(Estación de|Plaza) /, ''));
+        if ('amount' in effect) expect(text).toContain(`${effect.amount} €`);
+        if (effect.type === 'repairs')
+          expect(text).toMatch(`${effect.house} € por cada casa y ${effect.hotel} €`);
+        if (effect.type === 'jail') expect(text).toContain('Calabozo');
+      });
+    }
+    for (const tile of BOARD) {
+      if (tile.kind === 'card') expect(places[tile.id]![0]).toBe(decks[tile.deck].name);
+      if (tile.kind === 'tax') expect(places[tile.id]![1].toLowerCase()).toContain(`paga ${tile.amount} €`);
+    }
   });
 
   it.each([2, 3, 4, 5, 6])('crea partidas de %i jugadores con 1.500 €', (n) => {
@@ -273,9 +296,9 @@ describe('cartas', () => {
 
   it('las 32 cartas se resuelven sin romper la coherencia', () => {
     for (const deck of ['suerte', 'cuadrilla'] as const)
-      for (const card of DECKS[deck].cards) {
+      for (const [title] of MAPS.bilbao.decks[deck].cards) {
         const t = new Table(4);
-        draw(t, deck, card.title);
+        draw(t, deck, title);
         checkInvariants(t.s);
       }
   });

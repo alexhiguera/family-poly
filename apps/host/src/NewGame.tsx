@@ -1,4 +1,4 @@
-import { type GameConfig, LONG_GAME, quickGame } from '@fp/game-engine';
+import { type GameConfig, LONG_GAME, MAP_IDS, MAPS, type MapId, quickGame } from '@fp/game-engine';
 import { euros } from '@fp/shared';
 import { Button, request } from '@fp/ui';
 import { type ReactNode, useState } from 'react';
@@ -17,6 +17,7 @@ export function NewGame() {
   const [config, setConfig] = useState<GameConfig>(LONG_GAME);
   return (
     <div className="new-game">
+      <MapPicker map={config.map} onChange={(map) => setConfig({ ...config, map })} />
       <div className="presets" role="radiogroup" aria-label="Tipo de partida">
         {PRESETS.map((p) => (
           <button
@@ -26,7 +27,7 @@ export function NewGame() {
             aria-checked={preset === p.id}
             onClick={() => {
               setPreset(p.id);
-              setConfig(p.id === 'largo' ? LONG_GAME : quickGame(p.id));
+              setConfig({ ...(p.id === 'largo' ? LONG_GAME : quickGame(p.id)), map: config.map });
             }}
           >
             <b>{p.title}</b>
@@ -43,6 +44,20 @@ export function NewGame() {
       >
         Crear la sala
       </Button>
+    </div>
+  );
+}
+
+/** Elige la ciudad del tablero por su miniatura. Las reglas y los precios son los mismos en todas. */
+export function MapPicker({ map, onChange }: { map: MapId; onChange: (map: MapId) => void }) {
+  return (
+    <div className="presets maps" role="radiogroup" aria-label="Ciudad del tablero">
+      {MAP_IDS.map((id) => (
+        <button key={id} type="button" role="radio" aria-checked={map === id} onClick={() => onChange(id)}>
+          <img src={`/thumbs/maps/${id}.webp`} alt="" width={640} height={480} />
+          <b>{MAPS[id].name}</b>
+        </button>
+      ))}
     </div>
   );
 }

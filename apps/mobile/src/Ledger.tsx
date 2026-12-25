@@ -1,6 +1,6 @@
-import { type LedgerEntry, tileAt } from '@fp/game-engine';
+import type { LedgerEntry } from '@fp/game-engine';
 import { euros } from '@fp/shared';
-import { purseName, REASONS } from '@fp/ui';
+import { purseName, REASONS, tileName } from '@fp/ui';
 import { useState } from 'react';
 import { useMyGame } from './useGame.ts';
 
@@ -35,7 +35,7 @@ export function LedgerTab() {
                     <b>
                       {REASONS[l.reason]}
                       {l.tile !== null && l.reason !== 'salida' && l.reason !== 'bote'
-                        ? ` · ${tileAt(l.tile).name}`
+                        ? ` · ${tileName(game, l.tile)}`
                         : ''}
                     </b>
                     <small>

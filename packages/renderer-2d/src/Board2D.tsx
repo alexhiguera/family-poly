@@ -1,18 +1,20 @@
 import './board2d.css';
-import { tileAt } from '@fp/game-engine';
+import { type MapId, placeAt } from '@fp/game-engine';
 import { colorHex, tokenName } from '@fp/shared';
 import { stage, useStage } from '@fp/ui';
-import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { Fleet, Sky, Water } from './Ambient.tsx';
 import { CardShow, DicePlaza } from './Center.tsx';
 import { Effects } from './fx.ts';
 import { SIZE, tileBox } from './geometry.ts';
+import { LANDSCAPES } from './landscapes.ts';
 import { startLoop, TokenMotion } from './motion.ts';
 import { City, Ground } from './Scenery.tsx';
 import { StateLayer, tokenThumb } from './StateLayer.tsx';
 import { Tiles } from './Tiles.tsx';
 
 export interface Board2DProps {
+  map: MapId;
   /** Al pulsar una casilla. */
   onTile?: (id: number) => void;
   /** Menos efectos y ciudad quieta: para equipos modestos o quien prefiera calma. */
@@ -34,10 +36,11 @@ const usePrefersReduced = () =>
 const TILES = Array.from({ length: 40 }, (_, i) => i);
 
 /** Tablero ilustrado. Ocupa el mayor cuadrado que cabe en su contenedor. */
-export function Board2D({ onTile, reduced = false, festive = false, className = '' }: Board2DProps) {
+export function Board2D({ map, onTile, reduced = false, festive = false, className = '' }: Board2DProps) {
   const game = useStage((s) => s.game);
   const current = useStage((s) => s.current);
   const busy = useStage((s) => s.busy);
+  const land = LANDSCAPES[map];
   const calm = usePrefersReduced() || reduced;
   const board = useRef<HTMLDivElement>(null);
   const fxLayer = useRef<HTMLDivElement>(null);
@@ -48,7 +51,8 @@ export function Board2D({ onTile, reduced = false, festive = false, className = 
   const calmRef = useRef(calm);
   calmRef.current = calm;
 
-  useEffect(() => {
+  // Antes que los efectos hijos: los vehículos quietos se colocan una sola vez con esta escala.
+  useLayoutEffect(() => {
     const el = board.current!;
     const measure = () => {
       unit.current = el.clientWidth / SIZE;
@@ -96,20 +100,20 @@ export function Board2D({ onTile, reduced = false, festive = false, className = 
   return (
     <div className={`b2-fit ${className}`}>
       <div className={`b2 ${calm ? 'b2-calm' : ''}`} ref={board}>
-        <Ground />
-        <Water />
-        <Fleet layer="river" unit={unit} still={calm} />
+        <Ground land={land} />
+        <Water land={land} />
+        <Fleet land={land} layer="river" unit={unit} still={calm} />
         <Sky />
-        <City front={false} />
-        <Fleet layer="street" unit={unit} still={calm} />
-        <City front />
+        <City land={land} front={false} />
+        <Fleet land={land} layer="street" unit={unit} still={calm} />
+        <City land={land} front />
         {festive && (
           <div className="b2-layer b2-window" aria-hidden>
             <i className="b2-snow" />
             <i className="b2-snow b2-snow-2" />
           </div>
         )}
-        <Tiles />
+        <Tiles map={map} />
         <i className="b2-siren" />
         {game && <StateLayer game={game} current={current} busy={busy} />}
         <div className="b2-layer b2-window">
@@ -138,7 +142,7 @@ export function Board2D({ onTile, reduced = false, festive = false, className = 
         {game?.players.some((p) => p.inJail) && <JailBars />}
         <div className="b2-layer b2-fx-layer" ref={fxLayer} aria-hidden />
         <div className="b2-layer">
-          <CardShow current={current} />
+          <CardShow map={map} current={current} />
         </div>
         {onTile && (
           <div className="b2-layer">
@@ -147,7 +151,7 @@ export function Board2D({ onTile, reduced = false, festive = false, className = 
                 key={id}
                 type="button"
                 className="b2-hit"
-                aria-label={tileAt(id).name}
+                aria-label={placeAt(map, id).name}
                 style={tileBox(id)}
                 onClick={() => onTile(id)}
               />

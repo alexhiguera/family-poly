@@ -1,116 +1,30 @@
 import { CardBack } from '@fp/ui';
 import { memo } from 'react';
-import { CITY, cityThumb, GREENERY } from './art.ts';
-import { DECK_SPOTS, PLAZA, RIVER, ribbon, riverWidth, SIZE, sampleCurve, toPath } from './geometry.ts';
-
-const bank = toPath(
-  ribbon(RIVER, (t) => riverWidth(t) + 20),
-  true,
-);
-const quay = toPath(
-  ribbon(RIVER, (t) => riverWidth(t) + 9),
-  true,
-);
-const bed = toPath(ribbon(RIVER, riverWidth), true);
-
-const hill = (points: readonly (readonly [number, number])[], base: number) =>
-  `${toPath(sampleCurve(points, 10))}L${points.at(-1)![0]} ${base}L${points[0]![0]} ${base}Z`;
-
-/** Carril del tranvía, paralelo a la ría por la margen izquierda. */
-export const TRAM_LINE = sampleCurve(
-  [
-    [1090, 500],
-    [900, 590],
-    [790, 640],
-    [700, 690],
-    [620, 780],
-    [520, 846],
-    [330, 912],
-    [130, 1010],
-  ],
-  14,
-);
-
-const STREETS = [
-  [
-    [170, 940],
-    [420, 1012],
-    [700, 1050],
-  ],
-  [
-    [600, 905],
-    [470, 1048],
-  ],
-  [
-    [860, 905],
-    [720, 1050],
-  ],
-  [
-    [700, 690],
-    [690, 730],
-  ],
-  [
-    [880, 860],
-    [1060, 900],
-  ],
-  [
-    [1056, 560],
-    [930, 690],
-    [900, 900],
-    [980, 1050],
-  ],
-  [
-    [170, 520],
-    [330, 560],
-    [560, 590],
-  ],
-  [
-    [455, 380],
-    [450, 500],
-    [430, 640],
-  ],
-  [
-    [590, 520],
-    [770, 470],
-    [1056, 390],
-  ],
-  [
-    [300, 380],
-    [455, 400],
-    [640, 380],
-    [860, 430],
-  ],
-  [
-    [170, 730],
-    [420, 640],
-  ],
-] as const;
+import { cityThumb } from './art.ts';
+import { DECK_SPOTS, PLAZA, type Point, ribbon, SIZE, toPath } from './geometry.ts';
+import type { Landscape } from './landscapes.ts';
 
 /** Paisaje bajo la ciudad: cielo, montes, suelo, calles y cauce. No cambia nunca. */
-export const Ground = memo(function Ground() {
+export const Ground = memo(function Ground({ land }: { land: Landscape }) {
+  const { river, riverWidth, avenue } = land;
+  const water = (margin: number) =>
+    toPath(
+      ribbon(river, (t) => riverWidth(t) + margin),
+      true,
+    );
   return (
     <svg className="b2-layer" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden>
       <defs>
         <linearGradient id="b2-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7cc7e6" />
-          <stop offset="1" stopColor="#ffeccb" />
+          <stop offset="0" stopColor={land.sky[0]} />
+          <stop offset="1" stopColor={land.sky[1]} />
         </linearGradient>
-        <linearGradient id="b2-land" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor="#8cc474" />
-          <stop offset="1" stopColor="#b9d98e" />
-        </linearGradient>
-        <linearGradient id="b2-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6ea6a8" />
-          <stop offset="1" stopColor="#8fc0a6" />
-        </linearGradient>
-        <linearGradient id="b2-mid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4f9a69" />
-          <stop offset="1" stopColor="#74b56b" />
-        </linearGradient>
-        <linearGradient id="b2-near" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#63ad5c" />
-          <stop offset="1" stopColor="#8cc474" />
-        </linearGradient>
+        {land.relief.map(({ shades }, i) => (
+          <linearGradient key={i} id={`b2-relief-${i}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={shades[0]} />
+            <stop offset="1" stopColor={shades[1]} />
+          </linearGradient>
+        ))}
         <radialGradient id="b2-sun">
           <stop offset="0" stopColor="#fffbe0" />
           <stop offset="0.35" stopColor="#fff0b5" stopOpacity="0.8" />
@@ -133,91 +47,26 @@ export const Ground = memo(function Ground() {
           <rect x="166" y="166" width="888" height="888" rx="26" />
         </clipPath>
       </defs>
-      <rect width={SIZE} height={SIZE} rx="26" fill="#0b303b" />
+      <rect width={SIZE} height={SIZE} rx="26" fill={land.base} />
       <g clipPath="url(#b2-inner)">
         <rect x="160" y="160" width="900" height="230" fill="url(#b2-sky)" />
         <circle cx="905" cy="222" r="120" fill="url(#b2-sun)" />
-        <path
-          fill="url(#b2-far)"
-          d={hill(
-            [
-              [150, 262],
-              [250, 226],
-              [350, 252],
-              [470, 214],
-              [600, 246],
-              [730, 210],
-              [860, 250],
-              [970, 226],
-              [1070, 256],
-            ],
-            420,
-          )}
-        />
-        <path
-          fill="url(#b2-mid)"
-          d={hill(
-            [
-              [150, 300],
-              [240, 268],
-              [340, 288],
-              [430, 262],
-              [560, 298],
-              [690, 272],
-              [820, 300],
-              [930, 270],
-              [1070, 304],
-            ],
-            440,
-          )}
-        />
-        <path
-          fill="url(#b2-near)"
-          d={hill(
-            [
-              [150, 352],
-              [280, 318],
-              [420, 336],
-              [560, 308],
-              [700, 330],
-              [850, 336],
-              [980, 312],
-              [1070, 330],
-            ],
-            520,
-          )}
-        />
-        <path
-          fill="url(#b2-land)"
-          d={hill(
-            [
-              [150, 430],
-              [330, 380],
-              [520, 400],
-              [700, 366],
-              [880, 392],
-              [1070, 356],
-            ],
-            1070,
-          )}
-        />
-        {/* Parques */}
+        {land.relief.map(({ d }, i) => (
+          <path key={i} d={d} fill={`url(#b2-relief-${i})`} />
+        ))}
         <g fill="#79b95f" opacity="0.65">
-          <ellipse cx="740" cy="424" rx="92" ry="34" />
-          <ellipse cx="270" cy="462" rx="96" ry="30" />
-          <ellipse cx="1010" cy="1000" rx="92" ry="40" />
-          <ellipse cx="560" cy="800" rx="120" ry="40" />
+          {land.parks.map(([cx, cy, rx, ry]) => (
+            <ellipse key={`${cx},${cy}`} cx={cx} cy={cy} rx={rx} ry={ry} />
+          ))}
         </g>
-        {/* Manzanas de la ciudad */}
-        <g fill="#efe3c2" opacity="0.85">
-          <path d="M890 640 1010 540 1070 560V880L930 850Q880 740 890 640Z" />
-          <path d="M150 1010 300 880 640 940 900 900 960 1070H150Z" />
-          <path d="M330 520 440 440 580 430 720 480 640 540 470 610Z" />
-          <path d="M150 700 330 610 430 650 390 720 150 800Z" fill="#dccfae" />
+        <g opacity="0.85">
+          {land.blocks.map(({ d, fill }) => (
+            <path key={d} d={d} fill={fill} />
+          ))}
         </g>
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {STREETS.map((points, i) => {
-            const d = toPath(sampleCurve(points, 10));
+          {(land.tram ? land.streets : [...land.streets, avenue]).map((points, i) => {
+            const d = toPath(points);
             return (
               <g key={i}>
                 <path d={d} stroke="#c9b68c" strokeWidth="21" />
@@ -228,22 +77,24 @@ export const Ground = memo(function Ground() {
           })}
         </g>
         {/* Cauce */}
-        <path d={bank} fill="#cdb98c" />
-        <path d={quay} fill="#f3e6c5" />
-        <path d={bed} fill="url(#b2-water)" />
+        <path d={water(20)} fill="#cdb98c" />
+        <path d={water(9)} fill="#f3e6c5" />
+        <path d={water(0)} fill="url(#b2-water)" />
         {/* Vía del tranvía sobre hierba */}
-        <g fill="none">
-          <path d={toPath(TRAM_LINE)} stroke="#e9dcb8" strokeWidth="24" />
-          <path d={toPath(TRAM_LINE)} stroke="#6fb557" strokeWidth="18" />
-          <path
-            d={toPath(
-              ribbon(TRAM_LINE, () => 8),
-              true,
-            )}
-            stroke="#6c7478"
-            strokeWidth="1.8"
-          />
-        </g>
+        {land.tram && (
+          <g fill="none">
+            <path d={toPath(avenue)} stroke="#e9dcb8" strokeWidth="24" />
+            <path d={toPath(avenue)} stroke="#6fb557" strokeWidth="18" />
+            <path
+              d={toPath(
+                ribbon(avenue, () => 8),
+                true,
+              )}
+              stroke="#6c7478"
+              strokeWidth="1.8"
+            />
+          </g>
+        )}
         {/* Plaza de los dados */}
         <g transform={`translate(${PLAZA.x} ${PLAZA.y})`}>
           <ellipse rx="142" ry="100" fill="#b8935a" />
@@ -305,21 +156,28 @@ function DeckPile({ deck, x, y }: { deck: 'suerte' | 'cuadrilla'; x: number; y: 
   );
 }
 
-/** El tranvía pasa entre las dos mitades de la ciudad. */
-const tramY = (x: number) => TRAM_LINE.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).y;
-const SPRITES = [...CITY, ...GREENERY].sort((a, b) => a.y - b.y);
+/** Los vehículos de la avenida pasan entre las dos mitades de la ciudad. */
+const depthAt = (avenue: readonly Point[], x: number) =>
+  avenue.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).y;
 
-export const City = memo(function City({ front }: { front: boolean }) {
+/** Los puentes no dan sombra en el suelo y la de las torres es estrecha. */
+const BRIDGE = /^p|puente|bridge/;
+const TOWER = /empire|chrysler|rasca|rockefeller|prisma|times|onu|libertad|shard|columna|pepino/;
+
+export const City = memo(function City({ land, front }: { land: Landscape; front: boolean }) {
+  const sprites = land.sprites
+    .filter((sprite) => sprite.y > depthAt(land.avenue, sprite.x) + 6 === front)
+    .sort((a, b) => a.y - b.y);
   return (
     <svg className="b2-layer" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden>
-      {SPRITES.filter((sprite) => sprite.y > tramY(sprite.x) + 6 === front).map(({ name, x, y, size }, i) => (
+      {sprites.map(({ name, x, y, size }, i) => (
         <g key={i}>
-          {!name.startsWith('p') && (
+          {!BRIDGE.test(name) && (
             <ellipse
               cx={x + size * 0.1}
-              cy={y - size * 0.13}
-              rx={size * 0.42}
-              ry={size * 0.14}
+              cy={y - size * (TOWER.test(name) ? 0.07 : 0.13)}
+              rx={size * (TOWER.test(name) ? 0.2 : 0.42)}
+              ry={size * (TOWER.test(name) ? 0.07 : 0.14)}
               fill="#17323b"
               opacity="0.2"
             />

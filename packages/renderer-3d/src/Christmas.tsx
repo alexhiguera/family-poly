@@ -119,20 +119,27 @@ function Bulbs({ spots, material }: { spots: number[][]; material: (m: MeshBasic
   );
 }
 
-const TREE = [{ x: -1.25, z: -0.12, s: 1.35 }];
-
-export function Christmas({ flakes, still }: { flakes: number; still: boolean }) {
+export function Christmas({
+  tree,
+  flakes,
+  still,
+}: {
+  tree: readonly [number, number];
+  flakes: number;
+  still: boolean;
+}) {
   useEffect(() => {
     snow.value = 0.85;
     return () => {
       snow.value = 0;
     };
   }, []);
+  const items = useMemo(() => [{ x: tree[0], z: tree[1], s: 1.35 }], [tree]);
   return (
     <>
       <Snowfall count={flakes} still={still} />
       <Garland still={still} />
-      <Instances url={cityUrl('arbol_navidad')} items={TREE} />
+      <Instances url={cityUrl('arbol_navidad')} items={items} />
     </>
   );
 }

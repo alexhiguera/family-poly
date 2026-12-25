@@ -13,6 +13,7 @@ import {
   UTILITY_FACTORS,
   UTILITY_TILES,
 } from './board.ts';
+import { placeAt } from './maps.ts';
 import type { Deed, Player, PlayerId, PublicState, TradeSide } from './types.ts';
 
 export type View = PublicState;
@@ -152,9 +153,9 @@ export function whyNotUnmortgage(s: View, id: PlayerId, tile: number): string | 
 
 export function whyNotTradeTile(s: View, id: PlayerId, tile: number): string | null {
   const deed = isOwnable(tileAt(tile)) ? deedOf(s, tile) : null;
-  if (deed?.owner !== id) return `${tileAt(tile).name} ya no pertenece a quien la ofrece.`;
+  if (deed?.owner !== id) return `${placeAt(s.config.map, tile).name} ya no pertenece a quien la ofrece.`;
   if (tileAt(tile).kind === 'street' && groupHasBuildings(s, tile))
-    return `Hay edificios en el grupo de ${tileAt(tile).name}.`;
+    return `Hay edificios en el grupo de ${placeAt(s.config.map, tile).name}.`;
   return null;
 }
 

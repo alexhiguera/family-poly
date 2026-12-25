@@ -1,6 +1,6 @@
-import { BOARD, playerOf, tileAt } from '@fp/game-engine';
+import { BOARD, playerOf } from '@fp/game-engine';
 import { colorHex, euros } from '@fp/shared';
-import { Avatar, Buildings, Icon, tileColor, tileIcon } from '@fp/ui';
+import { Avatar, Buildings, Icon, tileColor, tileIcon, tileName } from '@fp/ui';
 import { type CSSProperties, useState } from 'react';
 import { TileSheet } from './Estate.tsx';
 import { useMyGame } from './useGame.ts';
@@ -40,7 +40,7 @@ export function MapTab({ built, onBuilt }: { built: number | null; onBuilt: (til
                   '--pc': owner ? colorHex(owner.color) : 'transparent',
                 } as CSSProperties
               }
-              aria-label={`${t.name}${owner ? `, de ${owner.name}` : ''}${here.length ? `. Aquí: ${here.map((p) => p.name).join(', ')}` : ''}`}
+              aria-label={`${tileName(game, t.id)}${owner ? `, de ${owner.name}` : ''}${here.length ? `. Aquí: ${here.map((p) => p.name).join(', ')}` : ''}`}
               onClick={() => setOpen(t.id)}
             >
               {t.kind !== 'street' && <Icon name={tileIcon(t.id)} size="62%" />}
@@ -62,7 +62,7 @@ export function MapTab({ built, onBuilt }: { built: number | null; onBuilt: (til
                 <Avatar player={p} size={30} />
                 <span>
                   <b>{p.id === me.id ? 'Tú' : p.name}</b>
-                  <small>{p.inJail ? 'En el Calabozo' : tileAt(p.position).name}</small>
+                  <small>{p.inJail ? 'En el Calabozo' : tileName(game, p.position)}</small>
                 </span>
               </li>
             ))}

@@ -151,25 +151,6 @@ function cornerSlot(base: Point, index: number, count: number): Point & { scale:
   };
 }
 
-/** Eje de la ría, de aguas arriba (derecha) a la desembocadura (izquierda). */
-export const RIVER: readonly Point[] = sampleCurve(
-  [
-    [1095, 372],
-    [985, 402],
-    [890, 470],
-    [800, 520],
-    [690, 552],
-    [600, 612],
-    [520, 700],
-    [400, 762],
-    [270, 806],
-    [125, 870],
-  ],
-  12,
-);
-/** La ría se ensancha hacia el mar. */
-export const riverWidth = (t: number): number => 62 + 46 * t;
-
 export function sampleCurve(points: readonly (readonly [number, number])[], per: number): Point[] {
   const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))]!;
   const out: Point[] = [];

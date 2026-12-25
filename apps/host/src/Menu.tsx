@@ -1,3 +1,4 @@
+import { MAPS } from '@fp/game-engine';
 import { duration, type GameSummary } from '@fp/shared';
 import { Avatar, Button, type IconName, Logo, request } from '@fp/ui';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
@@ -189,7 +190,8 @@ function Saves() {
               <b>{g.players.map((p) => p.name).join(', ') || `Sala ${g.code}`}</b>
               <small>
                 {STATUS[g.status]}
-                {g.winner && `: ganó ${g.winner}`} · {g.mode === 'largo' ? 'Partida larga' : 'Partida rápida'}
+                {g.winner && `: ganó ${g.winner}`} · {MAPS[g.map].name} ·{' '}
+                {g.mode === 'largo' ? 'Partida larga' : 'Partida rápida'}
                 {g.round > 0 && ` · ronda ${g.round}`} · {duration(g.elapsedMs)} jugados ·{' '}
                 {new Date(g.updatedAt).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}
               </small>

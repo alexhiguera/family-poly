@@ -1,4 +1,4 @@
-import { GROUPS, OWNABLE_TILES } from '@fp/game-engine';
+import { GROUPS, type MapId, OWNABLE_TILES } from '@fp/game-engine';
 import { colorHex } from '@fp/shared';
 import { useStage } from '@fp/ui';
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
@@ -20,9 +20,10 @@ import {
   Vector3,
 } from 'three';
 import { paintBoard, type Strip } from './boardTexture.ts';
-import { bridgeAt, HALF, INNER, onTile, tilePose } from './layout.ts';
+import { HALF, INNER, onTile, type River, tilePose } from './layout.ts';
 import { Model, propUrl, useParts } from './models.tsx';
 import type { QualitySettings } from './quality.ts';
+import { SITES } from './sites.ts';
 
 const RIM = 0.24;
 export const TOP = 0.03;
@@ -49,7 +50,7 @@ function squareShape(outer: number, inner: number, radius: number): Shape {
   return shape;
 }
 
-function Slab() {
+function Slab({ color }: { color: string }) {
   const { body, trim, bodyMaterial, trimMaterial } = useMemo(() => {
     const build = (outer: number, inner: number, depth: number, y: number, bevel: number, radius: number) => {
       const g = new ExtrudeGeometry(squareShape(outer, inner, radius), {
@@ -67,10 +68,10 @@ function Slab() {
     return {
       body: build(HALF + RIM - 0.03, INNER + 0.0, 0.52, -0.52, 0.03, 0.3),
       trim: build(HALF + 0.045, HALF, 0.016, TOP, 0, 0.03),
-      bodyMaterial: new MeshStandardMaterial({ color: '#1c5a6b', roughness: 0.42, metalness: 0.1 }),
+      bodyMaterial: new MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.1 }),
       trimMaterial: new MeshStandardMaterial({ color: '#f1b43a', roughness: 0.28, metalness: 0.9 }),
     };
-  }, []);
+  }, [color]);
   return (
     <>
       <mesh geometry={body} material={bodyMaterial} castShadow receiveShadow />
@@ -79,8 +80,8 @@ function Slab() {
   );
 }
 
-/** Arcos por los que la ría pasa bajo el tablero. */
-function Culverts() {
+/** Arcos por los que el río pasa bajo el tablero. */
+function Culverts({ river }: { river: River }) {
   const { hole, stone } = useMemo(() => {
     const arch = (half: number, height: number) => {
       const s = new Shape();
@@ -94,13 +95,21 @@ function Culverts() {
     };
     return { hole: arch(0.5, -0.07), stone: arch(0.6, -0.035) };
   }, []);
-  const west = bridgeAt(-HALF, 0).z;
-  const north = bridgeAt(3, -HALF).x;
-  const sides: [number, number, number][] = [
-    [-HALF - RIM - 0.004, west, -Math.PI / 2],
-    [-INNER + 0.034, bridgeAt(-INNER, 0).z, Math.PI / 2],
-    [north, -HALF - RIM - 0.004, Math.PI],
-    [bridgeAt(2.85, -INNER).x, -INNER + 0.034, 0],
+  const sides = [
+    ...river
+      .crossings(HALF)
+      .map(({ x, z, out }): [number, number, number] => [
+        x + out[0] * (RIM + 0.004),
+        z + out[1] * (RIM + 0.004),
+        Math.atan2(out[0], out[1]),
+      ]),
+    ...river
+      .crossings(INNER)
+      .map(({ x, z, out }): [number, number, number] => [
+        x - out[0] * 0.034,
+        z - out[1] * 0.034,
+        Math.atan2(-out[0], -out[1]),
+      ]),
   ];
   return sides.map(([x, z, ry], i) => (
     <group key={i} position={[x, 0, z]} rotation-y={ry}>
@@ -115,13 +124,21 @@ function Culverts() {
 }
 
 /** Caras superiores de las casillas. */
-function Tiles({ px, onTile: pick }: { px: number; onTile?: ((id: number) => void) | undefined }) {
+function Tiles({
+  map,
+  px,
+  onTile: pick,
+}: {
+  map: MapId;
+  px: number;
+  onTile?: ((id: number) => void) | undefined;
+}) {
   const gl = useThree((s) => s.gl);
   const [strips, setStrips] = useState<Strip[]>([]);
   useEffect(() => {
     let live = true;
     let made: Strip[] = [];
-    paintBoard(px, Math.min(16, gl.capabilities.getMaxAnisotropy())).then((result) => {
+    paintBoard(map, px, Math.min(16, gl.capabilities.getMaxAnisotropy())).then((result) => {
       made = result;
       if (live) setStrips(result);
       else for (const s of result) s.texture.dispose();
@@ -130,7 +147,7 @@ function Tiles({ px, onTile: pick }: { px: number; onTile?: ((id: number) => voi
       live = false;
       for (const s of made) s.texture.dispose();
     };
-  }, [px, gl]);
+  }, [map, px, gl]);
   const click = (e: ThreeEvent<MouseEvent>) => {
     if (!pick || e.delta > 6) return;
     e.stopPropagation();
@@ -407,17 +424,19 @@ function Pot() {
 }
 
 export function Ring({
+  map,
   q,
   onTile: pick,
 }: {
+  map: MapId;
   q: QualitySettings;
   onTile?: ((id: number) => void) | undefined;
 }) {
   return (
     <group>
-      <Slab />
-      <Culverts />
-      <Tiles px={q.boardPx} onTile={pick} />
+      <Slab color={SITES[map].frame} />
+      <Culverts river={SITES[map].river} />
+      <Tiles map={map} px={q.boardPx} onTile={pick} />
       <OwnerPlates />
       <Flags show={q.surroundings > 0.5} />
       <Constructions />

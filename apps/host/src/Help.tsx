@@ -14,7 +14,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: 'house',
-    title: 'Compra Bilbao',
+    title: 'Compra la ciudad',
     text: 'Si caes en un sitio libre, puedes comprarlo. Si lo dejas pasar, sale a subasta y puja quien quiera, tú también.',
   },
   {
@@ -99,8 +99,8 @@ export function Credits() {
       <section>
         <h2>Aviso</h2>
         <p>
-          Proyecto familiar sin ánimo de lucro ni relación con Hasbro. Los lugares de Bilbao aparecen como
-          homenaje, en versión de juguete.
+          Proyecto familiar sin ánimo de lucro ni relación con Hasbro. Los lugares de Bilbao, Nueva York y
+          Londres aparecen como homenaje, en versión de juguete.
         </p>
       </section>
     </div>

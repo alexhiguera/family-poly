@@ -1,32 +1,24 @@
-import { BOARD, GROUPS, type Tile } from '@fp/game-engine';
+import { BOARD, GROUPS, type MapId, placeAt, type Tile } from '@fp/game-engine';
+import { TILE_ART } from '@fp/renderer-2d/art.ts';
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { CORNER, HALF, SIDE, type Side, tilePose } from './layout.ts';
+import { SITES } from './sites.ts';
 
 const INK = '#17323b';
-const PAPER = '#fff6e0';
 const SEAM = '#cdb88c';
 const DISPLAY = 'Fredoka, sans-serif';
 const TEXT = 'Nunito, sans-serif';
 
-const ART: Partial<Record<number, string>> = {
-  2: 'cartas/cuadrilla.svg',
-  17: 'cartas/cuadrilla.svg',
-  33: 'cartas/cuadrilla.svg',
-  7: 'cartas/suerte.svg',
-  22: 'cartas/suerte.svg',
-  36: 'cartas/suerte.svg',
-  5: 'city/estacion_abando',
-  15: 'city/tranvia_urbano',
-  25: 'city/funicular_vagon',
-  35: 'city/estacion_concordia',
-  12: 'city/central_electrica',
-  28: 'city/deposito_agua',
-  4: 'city/ayuntamiento',
-  38: 'city/mercado_ribera',
-  20: 'city/taxi',
-  30: 'city/calabozo',
-  0: 'city/puente_colgante',
-};
+const DECK_ART = { suerte: 'cartas/suerte.svg', cuadrilla: 'cartas/cuadrilla.svg' } as const;
+/** Ilustración de una casilla; las calles solo llevan su nombre. */
+function artOf(map: MapId, tile: Tile): string | null {
+  if (tile.kind === 'card') return DECK_ART[tile.deck];
+  if (tile.kind === 'parking') return 'city/taxi';
+  if (tile.kind === 'gotojail') return 'city/calabozo';
+  if (tile.kind === 'station' || tile.kind === 'utility' || tile.kind === 'tax')
+    return `city/${TILE_ART[map][tile.id] ?? 'mercado_ribera'}`;
+  return null;
+}
 
 const loadImage = (path: string): Promise<HTMLImageElement | null> =>
   new Promise((resolve) => {
@@ -59,7 +51,7 @@ function range(a: number, b: number) {
 const angleOf = (id: number) => (id === 10 ? 0 : (Math.floor(id / 10) * Math.PI) / 2);
 
 /** Pinta las casillas en cuatro tiras. El pie de cada una mira hacia fuera, como en un tablero de mesa. */
-export async function paintBoard(pxPerUnit: number, anisotropy: number): Promise<Strip[]> {
+export async function paintBoard(map: MapId, pxPerUnit: number, anisotropy: number): Promise<Strip[]> {
   await Promise.all([
     document.fonts.load(`600 40px ${DISPLAY}`),
     document.fonts.load(`700 40px ${DISPLAY}`),
@@ -67,9 +59,10 @@ export async function paintBoard(pxPerUnit: number, anisotropy: number): Promise
   ]);
   const art = new Map<number, HTMLImageElement>();
   await Promise.all(
-    Object.entries(ART).map(async ([id, path]) => {
-      const img = await loadImage(path!);
-      if (img) art.set(Number(id), img);
+    BOARD.map(async (tile) => {
+      const path = artOf(map, tile);
+      const img = path && (await loadImage(path));
+      if (img) art.set(tile.id, img);
     }),
   );
   return STRIPS.map((strip) => {
@@ -86,7 +79,7 @@ export async function paintBoard(pxPerUnit: number, anisotropy: number): Promise
       ctx.translate(x, z);
       ctx.rotate(angleOf(id));
       ctx.translate(-w / 2, -CORNER / 2);
-      paintTile(ctx, BOARD[id]!, w, CORNER, art.get(id));
+      paintTile(ctx, map, BOARD[id]!, w, CORNER, art.get(id));
       ctx.restore();
     }
     const texture = new CanvasTexture(canvas);
@@ -136,12 +129,13 @@ function fit(
 }
 
 /** Casilla en vertical, con la franja arriba; quien llama la gira hacia su lado. */
-function paintTile(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageElement) {
+function paintTile(ctx: C2D, map: MapId, tile: Tile, w: number, h: number, art?: HTMLImageElement) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#fffaf0');
-  bg.addColorStop(1, PAPER);
+  const [light, dark] = SITES[map].paper;
+  bg.addColorStop(0, light);
+  bg.addColorStop(1, dark);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
   if (tilePose(tile.id).corner) paintCorner(ctx, tile, w, h, art);
@@ -159,12 +153,13 @@ function paintTile(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageEl
       ctx.fillStyle = 'rgba(23,50,59,0.35)';
       ctx.fillRect(0, top, w, 0.012);
     }
+    const { name } = placeAt(map, tile.id);
     const cx = w / 2;
     const max = w * 0.9;
     const price = tile.kind === 'tax' ? `Paga ${tile.amount} €` : 'price' in tile ? `${tile.price} €` : '';
     ctx.fillStyle = INK;
     if (tile.kind === 'card') {
-      fit(ctx, tile.name, cx, 0.3, max, 0.2, 2);
+      fit(ctx, name, cx, 0.3, max, 0.2, 2);
       const ch = 0.8;
       const cw = (ch * 62) / 84;
       for (const angle of [-0.2, 0.08]) {
@@ -176,13 +171,13 @@ function paintTile(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageEl
       }
     } else if (art) {
       const size = 0.86;
-      fit(ctx, tile.name, cx, 0.28, max, 0.17, 2);
+      fit(ctx, name, cx, 0.28, max, 0.17, 2);
       ctx.drawImage(art, cx - size / 2, 0.47, size, size);
       ctx.fillStyle = tile.kind === 'tax' ? '#b91c36' : '#2a6272';
       ctx.font = `800 0.155px ${TEXT}`;
       ctx.fillText(price, cx, h - 0.14);
     } else {
-      fit(ctx, tile.name, cx, top + (h - top) * 0.4, max, 0.215, 3);
+      fit(ctx, name, cx, top + (h - top) * 0.4, max, 0.215, 3);
       ctx.fillStyle = '#2a6272';
       ctx.font = `800 0.18px ${TEXT}`;
       ctx.fillText(price, cx, h - 0.17);

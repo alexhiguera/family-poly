@@ -230,6 +230,23 @@ body,
   background: #fff;
   box-shadow: 0 0 0 0.2rem rgb(216 41 63 / 0.18);
 }
+.maps {
+  grid-template-columns: repeat(3, 1fr);
+}
+.maps button {
+  padding: 0.5rem 0.5rem 0.7rem;
+  text-align: center;
+}
+.maps img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 0.7rem;
+}
+.maps + .config {
+  margin-top: 1.3rem;
+}
 .config {
   display: grid;
   grid-template-columns: 1.4fr 1fr;

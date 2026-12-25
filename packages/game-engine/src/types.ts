@@ -1,4 +1,5 @@
 import type { DeckId } from './board.ts';
+import type { MapId } from './maps.ts';
 
 export type PlayerId = string;
 export type Dice = readonly [number, number];
@@ -19,6 +20,8 @@ export interface GameRules {
 }
 
 export interface GameConfig {
+  /** Ciudad del tablero: solo cambia nombres, textos y decorado. */
+  map: MapId;
   mode: 'largo' | 'rapido';
   initialCash: number;
   /** Minutos de juego efectivo; null = sin límite. */

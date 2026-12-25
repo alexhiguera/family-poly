@@ -263,6 +263,18 @@ describe('exportar, importar y borrar', () => {
     expect((await host.ask('host:list', {})).games).toHaveLength(1);
   });
 
+  it('las partidas anteriores a los mapas se abren en Bilbao', async () => {
+    const { host } = await started(2, { ...LONG_GAME, map: 'londres' });
+    expect(host.game.config.map).toBe('londres');
+    const old = JSON.parse((await host.ask('host:export', { gameId: host.room.id })).data);
+    delete old.room.config.map;
+    delete old.room.game.config.map;
+    const { gameId } = await host.ask('host:import', { data: JSON.stringify(old) });
+    await host.ask('host:open', { gameId });
+    await until(() => host.room.id === gameId);
+    expect([host.room.config.map, host.game.config.map]).toEqual(['bilbao', 'bilbao']);
+  });
+
   it('rechaza archivos manipulados', async () => {
     const { host } = await started(2);
     const { data } = await host.ask('host:export', { gameId: host.room.id });

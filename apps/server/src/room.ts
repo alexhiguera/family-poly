@@ -215,6 +215,7 @@ export class Room {
       id: data.id,
       code: data.code,
       status: data.status,
+      map: data.config.map,
       mode: data.config.mode,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,

@@ -240,7 +240,7 @@ function drawCard(c: Ctx, p: Player, deck: DeckId) {
   const { s } = c;
   const index = s.decks[deck].shift();
   if (index === undefined) throw new Error(`Mazo vacío: ${deck}`);
-  const { effect } = cardAt(deck, index);
+  const effect = cardAt(deck, index);
   if (effect.type !== 'jailCard') s.decks[deck].push(index);
   emit(c, { type: 'cardDrawn', player: p.id, deck, card: index });
   const others = activePlayers(s).filter((o) => o.id !== p.id);
@@ -290,7 +290,7 @@ function drawCard(c: Ctx, p: Player, deck: DeckId) {
 /** Devuelve a su mazo una carta de «libre del Calabozo». */
 function returnJailCard(s: GameState, deck: DeckId) {
   const held = Array.from({ length: DECK_SIZE }, (_, i) => i).find(
-    (i) => cardAt(deck, i).effect.type === 'jailCard' && !s.decks[deck].includes(i),
+    (i) => cardAt(deck, i).type === 'jailCard' && !s.decks[deck].includes(i),
   );
   if (held === undefined) throw new Error(`No falta ninguna carta en ${deck}`);
   s.decks[deck].push(held);

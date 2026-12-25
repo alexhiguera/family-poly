@@ -1,4 +1,4 @@
-/** Banco de pruebas del tablero 3D: reproduce una partida real del motor. ?semilla=1&jugadores=4&saltar=200&velocidad=1&calidad=alto&hora=dia&camara=auto&portada */
+/** Banco de pruebas del tablero 3D: reproduce una partida real del motor. ?semilla=1&jugadores=4&saltar=200&velocidad=1&calidad=alto&hora=dia&camara=auto&portada&mapa=londres */
 import '@fp/ui/theme.css';
 import {
   activePlayers,
@@ -7,6 +7,7 @@ import {
   createGame,
   type GameState,
   LONG_GAME,
+  MAP_IDS,
   minBid,
   ownableAt,
   type PlayerAction,
@@ -23,6 +24,7 @@ import { Board3D, type Board3DProps, TokenShowcase } from '../src/index.ts';
 
 const query = new URLSearchParams(location.search);
 const param = (name: string, fallback: number) => Number(query.get(name) ?? fallback);
+const map = MAP_IDS.find((m) => m === query.get('mapa')) ?? 'bilbao';
 const seed = param('semilla', 3);
 const speed = param('velocidad', 1);
 const rng = seededRng(seed);
@@ -57,7 +59,12 @@ let state = createGame({
     token: TOKEN_IDS[(i * 5 + seed) % TOKEN_IDS.length]!,
     color: COLOR_IDS[i]!,
   })),
-  config: { ...LONG_GAME, initialProperties: param('reparto', 0), rules: { ...LONG_GAME.rules, bote: true } },
+  config: {
+    ...LONG_GAME,
+    map,
+    initialProperties: param('reparto', 0),
+    rules: { ...LONG_GAME.rules, bote: true },
+  },
   rng,
 }).state;
 
@@ -104,6 +111,7 @@ createRoot(document.getElementById('root')!).render(
     <TokenShowcase token={text('ficha', 'zorro')} />
   ) : (
     <Board3D
+      map={map}
       quality={text<Board3DProps['quality']>('calidad', 'alto')}
       time={text<Board3DProps['time']>('hora', 'dia')}
       festive={query.has('navidad')}

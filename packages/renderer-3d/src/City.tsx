@@ -18,24 +18,49 @@ import {
   SRGBColorSpace,
   type Texture,
 } from 'three';
-import { bridgeAt, INNER, RIVER_SAMPLES, WATER_Y } from './layout.ts';
+import { INNER, type River, ROAD, WATER_Y } from './layout.ts';
 import { cityUrl, Instances, Model } from './models.tsx';
-import { CITY, PLAZA, TREES } from './placements.ts';
+import { PLAZA } from './placements.ts';
 import type { QualitySettings } from './quality.ts';
+import type { Site } from './sites.ts';
 import { heightAt, scatterSurroundings, terrainGeometry } from './terrain.ts';
-
-const ROAD = 4.17;
 
 // ─── Suelo ─────────────────────────────────────────────────────────────────
 
-function bankPoints(sign: 1 | -1): [number, number][] {
-  const inside = RIVER_SAMPLES.map((s): [number, number] => [
-    s.x + s.nx * s.half * sign,
-    s.z + s.nz * s.half * sign,
-  ]).filter(([x, z]) => Math.abs(x) <= INNER && Math.abs(z) <= INNER);
-  inside[0]![0] = -INNER;
-  inside[inside.length - 1]![1] = -INNER;
-  return inside;
+/** Vuelta al solar en sentido horario visto desde arriba, desde la esquina superior izquierda. */
+const along = (x: number, z: number, [ox, oz]: [number, number]) =>
+  (oz < 0 ? x : ox > 0 ? 2 * INNER + z : oz > 0 ? 4 * INNER - x : 6 * INNER - z) + INNER;
+const CORNERS: [number, number][] = [
+  [-INNER, -INNER],
+  [INNER, -INNER],
+  [INNER, INNER],
+  [-INNER, INNER],
+];
+
+/** Suelo a un lado del río: su orilla y el borde del solar, de la salida del agua a la entrada. */
+function bank(river: River, sign: 1 | -1): [number, number][] {
+  const [enter, leave] = river.crossings(INNER);
+  const inside = river.samples
+    .map((s): [number, number] => [s.x + s.nx * s.half * sign, s.z + s.nz * s.half * sign])
+    .filter(([x, z]) => Math.abs(x) <= INNER && Math.abs(z) <= INNER);
+  for (const [p, { out }] of [
+    [inside[0]!, enter],
+    [inside.at(-1)!, leave],
+  ] as const) {
+    if (out[0]) p[0] = out[0] * INNER;
+    else p[1] = out[1] * INNER;
+  }
+  const from = along(...inside.at(-1)!, leave.out);
+  const to = along(...inside[0]!, enter.out);
+  const lap = INNER * 8;
+  const span = MathUtils.euclideanModulo((to - from) * sign, lap);
+  const corners = CORNERS.map((corner, i) => ({
+    corner,
+    at: MathUtils.euclideanModulo((i * INNER * 2 - from) * sign, lap),
+  }))
+    .filter((c) => c.at < span)
+    .sort((a, b) => a.at - b.at);
+  return [...inside, ...corners.map((c) => c.corner)];
 }
 
 function slab(points: [number, number][]): ExtrudeGeometry {
@@ -52,14 +77,14 @@ function slab(points: [number, number][]): ExtrudeGeometry {
 }
 
 /** Plano de la ciudad: aceras, calzadas, césped, plaza y vías, pintado en coordenadas del mundo. */
-function paintGround(px: number, anisotropy: number): Texture {
+function paintGround(site: Site, px: number, anisotropy: number): Texture {
   const size = INNER * 2;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = Math.round(size * px);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(px, px);
   ctx.translate(INNER, INNER);
-  ctx.fillStyle = '#d8cfb9';
+  ctx.fillStyle = site.paving;
   ctx.fillRect(-INNER, -INNER, size, size);
   ctx.strokeStyle = 'rgba(120,105,75,0.16)';
   ctx.lineWidth = 0.008;
@@ -80,35 +105,24 @@ function paintGround(px: number, anisotropy: number): Texture {
     ctx.lineWidth = 0.025;
     ctx.stroke();
   };
-  for (const [x, z, w, d] of [
-    [-1.9, 3.66, 0.62, 0.42],
-    [-3.0, 2.5, 0.28, 1.4],
-    [0.32, -0.4, 1.25, 1.35],
-    [1.34, -2.5, 0.95, 1.1],
-    [-2.25, 1.88, 0.75, 0.62],
-    [0.92, -1.62, 0.7, 0.34],
-    [-0.9, -2.2, 0.9, 0.24],
-    [2.98, -2.4, 1.3, 0.85],
-    [1.5, 3.68, 0.2, 0.3],
-    [3.1, 1.85, 0.4, 0.5],
-    [2.6, -0.95, 0.4, 0.3],
-  ] as const)
-    lawn(x, z, w, d);
+  for (const [x, z, w, d] of site.lawns) lawn(x, z, w, d);
 
-  // Vía del tranvía sobre hierba, siguiendo la orilla.
+  // Líneas paralelas a la orilla: vía del tranvía sobre hierba y pretiles.
   const track = (offset: number, width: number, style: string, dash: number[] = []) => {
     ctx.strokeStyle = style;
     ctx.lineWidth = width;
     ctx.setLineDash(dash);
     ctx.beginPath();
-    for (const s of RIVER_SAMPLES) ctx.lineTo(s.x + s.nx * offset, s.z + s.nz * offset);
+    for (const s of site.river.samples) ctx.lineTo(s.x + s.nx * offset, s.z + s.nz * offset);
     ctx.stroke();
     ctx.setLineDash([]);
   };
-  track(TRAM_OFFSET, 0.23, '#7cae52');
-  track(TRAM_OFFSET, 0.13, 'rgba(90,75,55,0.5)', [0.025, 0.05]);
-  track(TRAM_OFFSET - 0.045, 0.014, '#5d666b');
-  track(TRAM_OFFSET + 0.045, 0.014, '#5d666b');
+  if (site.tram) {
+    track(TRAM_OFFSET, 0.23, '#7cae52');
+    track(TRAM_OFFSET, 0.13, 'rgba(90,75,55,0.5)', [0.025, 0.05]);
+    track(TRAM_OFFSET - 0.045, 0.014, '#5d666b');
+    track(TRAM_OFFSET + 0.045, 0.014, '#5d666b');
+  }
   for (const side of [1, -1]) track(side * 0.5, 0.05, '#f3ead2');
 
   // Calzada perimetral.
@@ -125,14 +139,7 @@ function paintGround(px: number, anisotropy: number): Texture {
   ring(ROAD, 0.44, '#59656b');
   ring(ROAD, 0.014, '#f7f3e4', [0.1, 0.09]);
   ctx.fillStyle = '#f4f0e2';
-  for (const [x, z, vertical] of [
-    [0, ROAD, 1],
-    [-ROAD, 1.6, 0],
-    [ROAD, 1.0, 0],
-    [-1.6, -ROAD, 1],
-    [2.1, ROAD, 1],
-    [ROAD, -2.7, 0],
-  ] as const)
+  for (const [x, z, vertical] of site.crosswalks)
     for (let k = -3; k <= 3; k++)
       if (vertical) ctx.fillRect(x + k * 0.055 - 0.016, z - 0.2, 0.032, 0.4);
       else ctx.fillRect(x - 0.2, z + k * 0.055 - 0.016, 0.4, 0.032);
@@ -170,14 +177,15 @@ function paintGround(px: number, anisotropy: number): Texture {
   return texture;
 }
 
-function Ground({ q }: { q: QualitySettings }) {
+function Ground({ site, q }: { site: Site; q: QualitySettings }) {
   const { geometries, materials } = useMemo(() => {
-    const north: [number, number][] = [...bankPoints(-1), [-INNER, -INNER]];
-    const south: [number, number][] = [...bankPoints(1), [INNER, -INNER], [INNER, INNER], [-INNER, INNER]];
-    const top = new MeshStandardMaterial({ map: paintGround(Math.min(420, q.boardPx), 8), roughness: 0.92 });
+    const top = new MeshStandardMaterial({
+      map: paintGround(site, Math.min(420, q.boardPx), 8),
+      roughness: 0.92,
+    });
     const wall = new MeshStandardMaterial({ color: '#b9ab8c', roughness: 0.95 });
-    return { geometries: [slab(north), slab(south)], materials: [top, wall] };
-  }, [q.boardPx]);
+    return { geometries: [slab(bank(site.river, -1)), slab(bank(site.river, 1))], materials: [top, wall] };
+  }, [site, q.boardPx]);
   useEffect(
     () => () => {
       for (const g of geometries) g.dispose();
@@ -224,15 +232,15 @@ function waterNormals(size = 256): DataTexture {
   return t;
 }
 
-function River() {
+function Water({ samples }: { samples: River['samples'] }) {
   const { geometry, material, second } = useMemo(() => {
-    const n = RIVER_SAMPLES.length;
+    const n = samples.length;
     const position = new Float32Array(n * 6);
     const uv = new Float32Array(n * 4);
     const index: number[] = [];
     let length = 0;
-    RIVER_SAMPLES.forEach((s, i) => {
-      const previous = RIVER_SAMPLES[i - 1];
+    samples.forEach((s, i) => {
+      const previous = samples[i - 1];
       if (previous) length += Math.hypot(s.x - previous.x, s.z - previous.z);
       const half = s.half + 0.3;
       position.set(
@@ -270,15 +278,15 @@ function River() {
         );
     };
     return { geometry: g, material: m, second: shared };
-  }, []);
+  }, [samples]);
   useFrame((_, dt) => {
     second.value = (second.value + Math.min(dt, 0.1)) % 1000;
   });
   return <mesh geometry={geometry} material={material} receiveShadow />;
 }
 
-/** Calzada que salva la ría en el anillo de circulación. */
-function RoadDecks() {
+/** Calzada que salva el río en el anillo de circulación. */
+function RoadDecks({ river }: { river: River }) {
   const { deck, geometry } = useMemo(
     () => ({
       deck: new MeshStandardMaterial({ color: '#59656b', roughness: 0.9 }),
@@ -286,28 +294,19 @@ function RoadDecks() {
     }),
     [],
   );
-  const left = bridgeAt(-ROAD, 0);
-  const top = bridgeAt(2.8, -ROAD);
-  return (
-    <>
+  return river
+    .crossings(ROAD)
+    .map(({ x, z, out, width }, i) => (
       <mesh
+        key={i}
         geometry={geometry}
         material={deck}
-        position={[-ROAD, -0.046, left.z]}
-        scale={[0.46, 1, 1.12]}
+        position={[x, -0.046, z]}
+        scale={out[0] ? [0.46, 1, width + 0.16] : [width + 0.16, 1, 0.46]}
         receiveShadow
         castShadow
       />
-      <mesh
-        geometry={geometry}
-        material={deck}
-        position={[top.x, -0.046, -ROAD]}
-        scale={[1.16, 1, 0.46]}
-        receiveShadow
-        castShadow
-      />
-    </>
-  );
+    ));
 }
 
 // ─── Vida en la ciudad ─────────────────────────────────────────────────────
@@ -345,15 +344,13 @@ function loop(s: number, r: number, target: { x: number; z: number; ry: number }
   target.ry = heading + (quarter * Math.PI) / 2;
 }
 
-const CARS = ['coche_1', 'taxi', 'autobus', 'coche_2', 'coche_3', 'coche_1', 'coche_2', 'taxi'];
-
-function Vehicles({ count }: { count: number }) {
+function Vehicles({ models, count }: { models: readonly string[]; count: number }) {
   const group = useRef<Group>(null);
   const cars = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
         const forward = i % 2 === 0;
-        const model = CARS[i % CARS.length]!;
+        const model = models[i % models.length]!;
         return {
           model,
           forward,
@@ -361,10 +358,10 @@ function Vehicles({ count }: { count: number }) {
           // Mismo ritmo por carril: así nunca se alcanzan.
           speed: forward ? 0.52 : 0.44,
           start: (i / count) * 32 + (i % 3) * 0.4,
-          s: model === 'autobus' ? 0.82 : 0.95,
+          s: model.endsWith('bus') ? 0.82 : 0.95,
         };
       }),
-    [count],
+    [models, count],
   );
   const pose = useRef({ x: 0, z: 0, ry: 0 });
   useFrame(({ clock }) => {
@@ -389,11 +386,17 @@ function Vehicles({ count }: { count: number }) {
   );
 }
 
-function sampleRiver(u: number, offset: number, target: { x: number; z: number; ry: number }) {
-  const f = MathUtils.clamp(u, 0, 1) * (RIVER_SAMPLES.length - 1);
-  const i = Math.min(RIVER_SAMPLES.length - 2, Math.floor(f));
-  const a = RIVER_SAMPLES[i]!;
-  const b = RIVER_SAMPLES[i + 1]!;
+type Samples = River['samples'];
+function sampleRiver(
+  samples: Samples,
+  u: number,
+  offset: number,
+  target: { x: number; z: number; ry: number },
+) {
+  const f = MathUtils.clamp(u, 0, 1) * (samples.length - 1);
+  const i = Math.min(samples.length - 2, Math.floor(f));
+  const a = samples[i]!;
+  const b = samples[i + 1]!;
   const k = f - i;
   const nx = MathUtils.lerp(a.nx, b.nx, k);
   const nz = MathUtils.lerp(a.nz, b.nz, k);
@@ -403,12 +406,15 @@ function sampleRiver(u: number, offset: number, target: { x: number; z: number; 
   target.ry = Math.atan2(nz, -nx);
 }
 
-const uAt = (test: (s: { x: number; z: number }) => boolean) =>
-  RIVER_SAMPLES.findIndex(test) / (RIVER_SAMPLES.length - 1);
-const TRAM_FROM = uAt((s) => s.x > -3.35);
-const TRAM_TO = uAt((s) => s.z < -3.25);
-
-function Tram() {
+/** Solo circula en Bilbao: sus paradas dependen de que la ría entre por la izquierda y salga por arriba. */
+function Tram({ samples }: { samples: Samples }) {
+  const [from, to] = useMemo(
+    () => [
+      samples.findIndex((s) => s.x > -3.35) / (samples.length - 1),
+      samples.findIndex((s) => s.z < -3.25) / (samples.length - 1),
+    ],
+    [samples],
+  ) as [number, number];
   const ref = useRef<Group>(null);
   const pose = useRef({ x: 0, z: 0, ry: 0 });
   useFrame(({ clock }) => {
@@ -419,7 +425,7 @@ function Tram() {
     const phase = (clock.elapsedTime % period) / period;
     const half = phase < 0.5 ? phase * 2 : 2 - phase * 2;
     const travel = MathUtils.smootherstep(half, 0.08, 0.92);
-    sampleRiver(MathUtils.lerp(TRAM_FROM, TRAM_TO, travel), TRAM_OFFSET, pose.current);
+    sampleRiver(samples, MathUtils.lerp(from, to, travel), TRAM_OFFSET, pose.current);
     g.position.set(pose.current.x, 0, pose.current.z);
     g.rotation.y = pose.current.ry;
   });
@@ -430,22 +436,16 @@ function Tram() {
   );
 }
 
-const BOATS = [
-  { model: 'barco_ria', period: 150, start: 0.42, offset: 0.13, s: 0.78, dir: 1 },
-  { model: 'gabarra', period: 210, start: 0.15, offset: -0.18, s: 0.7, dir: -1 },
-  { model: 'trainera', period: 120, start: 0.66, offset: 0.02, s: 0.72, dir: 1 },
-] as const;
-
-function Boats() {
+function Boats({ site: { boats, river } }: { site: Site }) {
   const group = useRef<Group>(null);
   const pose = useRef({ x: 0, z: 0, ry: 0 });
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     group.current?.children.forEach((child, i) => {
-      const b = BOATS[i];
+      const b = boats[i];
       if (!b) return;
       const u = (b.start + t / b.period) % 1;
-      sampleRiver(b.dir > 0 ? u : 1 - u, b.offset, pose.current);
+      sampleRiver(river.samples, b.dir > 0 ? u : 1 - u, b.offset, pose.current);
       child.position.set(pose.current.x, WATER_Y - 0.03 + Math.sin(t * 1.3 + i) * 0.008, pose.current.z);
       child.rotation.set(
         Math.sin(t * 0.9 + i) * 0.02,
@@ -456,8 +456,8 @@ function Boats() {
   });
   return (
     <group ref={group}>
-      {BOATS.map((b) => (
-        <group key={b.model} scale={b.s}>
+      {boats.map((b, i) => (
+        <group key={i} scale={b.s}>
           <Model url={cityUrl(b.model)} />
         </group>
       ))}
@@ -467,14 +467,14 @@ function Boats() {
 
 /** Funicular que sube a Artxanda por detrás del tablero. */
 const FUNICULAR = { x: 7.4, from: -7.6, to: -11.1 };
-function Funicular() {
+function Funicular({ site }: { site: Site }) {
   const ref = useRef<Group>(null);
   useFrame(({ clock }) => {
     const g = ref.current;
     if (!g) return;
     const k = (Math.sin(clock.elapsedTime * 0.16) + 1) / 2;
     const z = MathUtils.lerp(FUNICULAR.from, FUNICULAR.to, MathUtils.smoothstep(k, 0.05, 0.95));
-    g.position.set(FUNICULAR.x, heightAt(FUNICULAR.x, z) + 0.03, z);
+    g.position.set(FUNICULAR.x, heightAt(site, FUNICULAR.x, z) + 0.03, z);
   });
   return (
     <group ref={ref}>
@@ -485,14 +485,13 @@ function Funicular() {
 
 // ─── Alrededores ───────────────────────────────────────────────────────────
 
-function Surroundings({ q, festive }: { q: QualitySettings; festive: boolean }) {
+function Surroundings({ site, q, festive }: { site: Site; q: QualitySettings; festive: boolean }) {
   const terrain = useMemo(
-    () => terrainGeometry(q.surroundings > 0.5 ? 190 : 110, festive),
-    [q.surroundings, festive],
+    () => terrainGeometry(site, q.surroundings > 0.5 ? 190 : 110, festive),
+    [site, q.surroundings, festive],
   );
-  const items = useMemo(() => scatterSurroundings(q.surroundings), [q.surroundings]);
+  const items = useMemo(() => scatterSurroundings(site, q.surroundings), [site, q.surroundings]);
   useEffect(() => () => terrain.dispose(), [terrain]);
-  const far = bridgeAt(-8.4, -0.2);
   return (
     <>
       <mesh geometry={terrain} receiveShadow>
@@ -501,21 +500,20 @@ function Surroundings({ q, festive }: { q: QualitySettings; festive: boolean }) 
       {Object.entries(items).map(([name, list]) => (
         <Instances key={name} url={cityUrl(name)} items={list} castShadow={q.shadows > 1024} />
       ))}
-      <Instances url={cityUrl('puente_colgante')} items={[{ ...far, y: -0.32, s: 1.1 }]} />
-      <Instances
-        url={cityUrl('caserio')}
-        items={[
-          { x: 8.2, z: -11.6, y: heightAt(8.2, -11.6) - 0.04, ry: 0.3 },
-          { x: 6.5, z: -12, y: heightAt(6.5, -12) - 0.04, ry: -0.4 },
-        ]}
-      />
-      <Promenade />
+      {Object.entries(site.far).map(([name, list]) => (
+        <Instances
+          key={name}
+          url={cityUrl(name)}
+          items={list.map((p) => ({ ...p, y: p.y ?? heightAt(site, p.x, p.z) - 0.04 }))}
+        />
+      ))}
+      <Promenade baldosa={site.baldosa} />
     </>
   );
 }
 
-/** Baldosa de Bilbao: roseta de cuatro pétalos con sus acanaladuras. */
-function tileTexture(): CanvasTexture {
+/** Losas del paseo; en Bilbao, su baldosa: roseta de cuatro pétalos con sus acanaladuras. */
+function tileTexture(baldosa: boolean): CanvasTexture {
   const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -527,20 +525,22 @@ function tileTexture(): CanvasTexture {
   c.lineWidth = 5;
   c.strokeRect(0, 0, size, size);
   c.lineWidth = 6;
-  for (const [x, y] of [
-    [44, 44],
-    [84, 44],
-    [44, 84],
-    [84, 84],
-  ] as const) {
+  if (baldosa) {
+    for (const [x, y] of [
+      [44, 44],
+      [84, 44],
+      [44, 84],
+      [84, 84],
+    ] as const) {
+      c.beginPath();
+      c.arc(x, y, 19, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.fillStyle = '#b3a37d';
     c.beginPath();
-    c.arc(x, y, 19, 0, Math.PI * 2);
-    c.stroke();
+    c.arc(64, 64, 8, 0, Math.PI * 2);
+    c.fill();
   }
-  c.fillStyle = '#b3a37d';
-  c.beginPath();
-  c.arc(64, 64, 8, 0, Math.PI * 2);
-  c.fill();
   const texture = new CanvasTexture(canvas);
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
@@ -559,8 +559,8 @@ const PROMENADE = {
   arbol_2: [-3.75, -0.75, 2.25, 5.25].map((x, i) => ({ x, z: 7.12, y: -0.33, s: 0.58, ry: i * 2 })),
   arbusto: Array.from({ length: 8 }, (_, i) => ({ x: -5.25 + i * 1.5, z: 6.74, y: -0.33, s: 0.8, ry: i })),
 };
-function Promenade() {
-  const texture = useMemo(tileTexture, []);
+function Promenade({ baldosa }: { baldosa: boolean }) {
+  const texture = useMemo(() => tileTexture(baldosa), [baldosa]);
   const shape = useMemo(() => {
     const [w, r] = [WALK.width / 2, WALK.depth / 2];
     const s = new Shape();
@@ -589,20 +589,20 @@ function Promenade() {
   );
 }
 
-export function City({ q, festive = false }: { q: QualitySettings; festive?: boolean }) {
+export function City({ site, q, festive = false }: { site: Site; q: QualitySettings; festive?: boolean }) {
   return (
     <group>
-      <Ground q={q} />
-      <River />
-      <RoadDecks />
-      {Object.entries({ ...CITY, ...TREES }).map(([name, items]) => (
+      <Ground site={site} q={q} />
+      <Water samples={site.river.samples} />
+      <RoadDecks river={site.river} />
+      {Object.entries(site.items).map(([name, items]) => (
         <Instances key={name} url={cityUrl(name)} items={items} />
       ))}
-      <Vehicles count={q.vehicles} />
-      <Tram />
-      <Boats />
-      <Funicular />
-      <Surroundings q={q} festive={festive} />
+      <Vehicles models={site.cars} count={q.vehicles} />
+      {site.tram && <Tram samples={site.river.samples} />}
+      <Boats site={site} />
+      {site.funicular && <Funicular site={site} />}
+      <Surroundings site={site} q={q} festive={festive} />
     </group>
   );
 }

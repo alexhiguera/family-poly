@@ -7,6 +7,8 @@ export const SIDE = 9 + CORNER * 2;
 export const HALF = SIDE / 2;
 /** Mitad del interior, donde está la ciudad. */
 export const INNER = HALF - CORNER;
+/** Eje de la calzada que rodea la ciudad. */
+export const ROAD = 4.17;
 export const WATER_Y = -0.3;
 
 export type Side = 'abajo' | 'izquierda' | 'arriba' | 'derecha';
@@ -72,62 +74,74 @@ export function tokenSlot(
   return { x: x + col * spread, z: z + (row * 0.4 - 0.3) * spread, scale };
 }
 
-// ─── La ría ────────────────────────────────────────────────────────────────
+// ─── El río ────────────────────────────────────────────────────────────────
 
-export const RIVER_HALF = 0.48;
-/** Entra por la izquierda, dibuja un meandro y sale por arriba. */
-export const RIVER = new CatmullRomCurve3(
-  [
-    [-34, -5],
-    [-20, -2.2],
-    [-11, -0.5],
-    [-7.2, -0.05],
-    [-4.6, 0],
-    [-2.7, 0.42],
-    [-0.9, 1.12],
-    [0.75, 0.85],
-    [1.6, -0.45],
-    [2.2, -2.2],
-    [2.85, -4.4],
-    [3.2, -7],
-    [4.6, -11],
-    [8, -17],
-    [12, -26],
-  ].map(([x, z]) => new Vector3(x, 0, z)),
-  false,
-  'centripetal',
-);
+const RIVER_HALF = 0.48;
 
 export interface RiverSample {
   x: number;
   z: number;
-  /** Normal hacia la orilla sur/este. */
+  /** Normal hacia la orilla derecha según baja el agua. */
   nx: number;
   nz: number;
   half: number;
 }
-
-const SAMPLES = 420;
-export const RIVER_SAMPLES: readonly RiverSample[] = Array.from({ length: SAMPLES + 1 }, (_, i) => {
-  const u = i / SAMPLES;
-  const p = RIVER.getPointAt(u);
-  const t = RIVER.getTangentAt(u);
-  const outside = Math.max(0, Math.max(Math.abs(p.x), Math.abs(p.z)) - 6.2);
-  return { x: p.x, z: p.z, nx: -t.z, nz: t.x, half: RIVER_HALF + Math.min(2.2, outside * 0.12) };
-});
-
-export function riverDistance(x: number, z: number): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (const s of RIVER_SAMPLES) best = Math.min(best, Math.hypot(s.x - x, s.z - z) - s.half);
-  return best;
+/** Paso del río por un cuadrado centrado: punto, dirección hacia fuera y ancho a lo largo del borde. */
+export interface Crossing {
+  x: number;
+  z: number;
+  out: [number, number];
+  width: number;
+}
+export interface River {
+  samples: readonly RiverSample[];
+  distance(x: number, z: number): number;
+  /** Posición y ángulo para un puente que cruce el río a la altura de este punto. */
+  bridgeAt(x: number, z: number): { x: number; z: number; ry: number };
+  /** Entrada y salida del cuadrado de semilado `r`. */
+  crossings(r: number): [Crossing, Crossing];
 }
 
-/** Posición y ángulo para un puente que cruce la ría a la altura de este punto. */
-export function bridgeAt(x: number, z: number): { x: number; z: number; ry: number } {
-  let best = RIVER_SAMPLES[0]!;
-  for (const s of RIVER_SAMPLES)
-    if (Math.hypot(s.x - x, s.z - z) < Math.hypot(best.x - x, best.z - z)) best = s;
-  return { x: best.x, z: best.z, ry: Math.atan2(-best.nz, best.nx) };
+const SAMPLES = 420;
+/** El cauce entra una vez en el tablero y sale una vez; fuera se ensancha. */
+export function makeRiver(points: readonly (readonly [number, number])[]): River {
+  const curve = new CatmullRomCurve3(
+    points.map(([x, z]) => new Vector3(x, 0, z)),
+    false,
+    'centripetal',
+  );
+  const samples = Array.from({ length: SAMPLES + 1 }, (_, i): RiverSample => {
+    const u = i / SAMPLES;
+    const p = curve.getPointAt(u);
+    const t = curve.getTangentAt(u);
+    const outside = Math.max(0, Math.max(Math.abs(p.x), Math.abs(p.z)) - 6.2);
+    return { x: p.x, z: p.z, nx: -t.z, nz: t.x, half: RIVER_HALF + Math.min(2.2, outside * 0.12) };
+  });
+  const distance = (x: number, z: number) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (const s of samples) best = Math.min(best, Math.hypot(s.x - x, s.z - z) - s.half);
+    return best;
+  };
+  const bridgeAt = (x: number, z: number) => {
+    let best = samples[0]!;
+    for (const s of samples) if (Math.hypot(s.x - x, s.z - z) < Math.hypot(best.x - x, best.z - z)) best = s;
+    return { x: best.x, z: best.z, ry: Math.atan2(-best.nz, best.nx) };
+  };
+  const cross = (s: RiverSample, r: number): Crossing => {
+    const onX = Math.abs(s.x) > Math.abs(s.z);
+    const out: [number, number] = onX ? [Math.sign(s.x), 0] : [0, Math.sign(s.z)];
+    return {
+      x: onX ? out[0] * r : s.x,
+      z: onX ? s.z : out[1] * r,
+      out,
+      width: (s.half * 2) / Math.abs(onX ? s.nz : s.nx),
+    };
+  };
+  const crossings = (r: number): [Crossing, Crossing] => {
+    const inside = samples.filter((s) => Math.max(Math.abs(s.x), Math.abs(s.z)) <= r);
+    return [cross(inside[0]!, r), cross(inside.at(-1)!, r)];
+  };
+  return { samples, distance, bridgeAt, crossings };
 }
 
 // ─── Saltos de ficha ───────────────────────────────────────────────────────

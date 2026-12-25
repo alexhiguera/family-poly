@@ -1,6 +1,7 @@
+import { MAPS } from '@fp/game-engine';
 import { Board2D } from '@fp/renderer-2d';
 import type { CameraInsets } from '@fp/renderer-3d';
-import { Logo, useStage } from '@fp/ui';
+import { Logo, useNet, useStage } from '@fp/ui';
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { notify } from './nav.ts';
@@ -44,6 +45,7 @@ export function Backdrop({ playing }: { playing: boolean }) {
   const { view, quality, time, camera, calm, christmas } = useSettings();
   const festive = isFestive(christmas);
   const [broken, setBroken] = useState(!webgl);
+  const map = useNet((s) => s.room?.config.map ?? 'bilbao');
   const [ready, setReady] = useState(false);
   const slow = useRef(0);
   const over = useStage((s) => playing && Boolean(s.game?.result) && !s.busy);
@@ -71,6 +73,7 @@ export function Backdrop({ playing }: { playing: boolean }) {
         <Guard onFail={() => setBroken(true)}>
           <Suspense fallback={null}>
             <Board3D
+              map={map}
               quality={quality}
               time={playing ? time : 'atardecer'}
               camera={calm && camera === 'auto' ? 'fija' : camera}
@@ -87,16 +90,16 @@ export function Backdrop({ playing }: { playing: boolean }) {
       ) : (
         playing && (
           <div className="host-2d">
-            <Board2D onTile={inspect} reduced={calm} festive={festive} />
+            <Board2D map={map} onTile={inspect} reduced={calm} festive={festive} />
           </div>
         )
       )}
-      {show3d && <Loading done={ready} />}
+      {show3d && <Loading done={ready} city={MAPS[map].name} />}
     </div>
   );
 }
 
-function Loading({ done }: { done: boolean }) {
+function Loading({ done, city }: { done: boolean; city: string }) {
   const hasGame = useStage((s) => s.game !== null);
   const [gone, setGone] = useState(false);
   useEffect(() => {
@@ -109,7 +112,7 @@ function Loading({ done }: { done: boolean }) {
     <div className={`loading ${done ? 'done' : ''}`} role="status">
       <Logo />
       <i />
-      <p>{hasGame ? 'Montando el tablero…' : 'Levantando Bilbao…'}</p>
+      <p>{hasGame ? 'Montando el tablero…' : `Levantando ${city}…`}</p>
     </div>
   );
 }

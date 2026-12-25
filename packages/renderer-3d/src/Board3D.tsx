@@ -1,3 +1,4 @@
+import type { MapId } from '@fp/game-engine';
 import { useStage } from '@fp/ui';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -23,9 +24,11 @@ import { onTile as tilePoint } from './layout.ts';
 import { Model, propUrl, tokenUrl } from './models.tsx';
 import { type CameraMode, QUALITY, type Quality, type TimeOfDay } from './quality.ts';
 import { Ring } from './Ring.tsx';
+import { SITES } from './sites.ts';
 import { Tokens } from './Tokens.tsx';
 
 export interface Board3DProps {
+  map: MapId;
   quality: Quality;
   time: TimeOfDay;
   camera?: CameraMode;
@@ -77,6 +80,7 @@ function Post({ quality }: { quality: Quality }) {
 }
 
 export function Board3D({
+  map,
   quality,
   time,
   camera = 'auto',
@@ -122,9 +126,9 @@ export function Board3D({
       )}
       <Suspense fallback={null}>
         <Atmosphere time={time} q={q} />
-        <City q={q} festive={festive} />
-        {festive && <Christmas flakes={q.particles * 5} still={still} />}
-        <Ring q={q} onTile={menu ? undefined : onTile} />
+        <City key={`ciudad-${map}`} site={SITES[map]} q={q} festive={festive} />
+        {festive && <Christmas tree={SITES[map].tree} flakes={q.particles * 5} still={still} />}
+        <Ring key={`anillo-${map}`} map={map} q={q} onTile={menu ? undefined : onTile} />
         {!menu && (
           <>
             <Tokens />

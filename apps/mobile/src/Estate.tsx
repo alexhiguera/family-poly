@@ -5,6 +5,7 @@ import {
   mortgageValue,
   ownableAt,
   type PublicState,
+  placeAt,
   STATION_TILES,
   siblings,
   tileAt,
@@ -18,7 +19,17 @@ import {
 } from '@fp/game-engine';
 import { cityThumb, TILE_ART } from '@fp/renderer-2d/art.ts';
 import { euros } from '@fp/shared';
-import { Buildings, Button, DeedCard, groupVars, Icon, type IconName, Modal, tileIcon } from '@fp/ui';
+import {
+  Buildings,
+  Button,
+  DeedCard,
+  groupVars,
+  Icon,
+  type IconName,
+  Modal,
+  tileIcon,
+  tileName,
+} from '@fp/ui';
 import { type PointerEvent, useRef, useState } from 'react';
 import { play } from './feedback.ts';
 import { currentRent } from './Play.tsx';
@@ -93,8 +104,8 @@ function TitleCard({
       className={`title-card ${mine ? '' : 'missing'} ${deed.mortgaged ? 'mortgaged' : ''}`}
       onClick={onOpen}
     >
-      <b>{tileAt(tile).name}</b>
-      <img src={cityThumb(TILE_ART[tile]!)} alt="" />
+      <b>{tileName(game, tile)}</b>
+      <img src={cityThumb(TILE_ART[game.config.map][tile]!)} alt="" />
       {deed.level > 0 && <Buildings level={deed.level} />}
       <small>{mine ? currentRent(game, tile) : owner ? `De ${owner.name}` : 'Libre'}</small>
     </button>
@@ -122,6 +133,7 @@ export function TileSheet({
 }) {
   const my = useMyGame();
   const t = tileAt(tile);
+  const place = placeAt(my.game.config.map, tile);
   const deed = my.game.deeds[tile];
   const here = my.game.players.filter((p) => !p.bankrupt && p.position === tile);
   const box = useRef<HTMLDivElement>(null);
@@ -141,7 +153,7 @@ export function TileSheet({
       go(current.dx < 0 ? 1 : -1);
   };
   return (
-    <Modal title={t.name} onClose={onClose}>
+    <Modal title={place.name} onClose={onClose}>
       <div
         ref={box}
         className="swipe"
@@ -175,10 +187,10 @@ export function TileSheet({
           ) : (
             <article className="deed plain">
               <header>
-                <h3>{t.name}</h3>
+                <h3>{place.name}</h3>
               </header>
               <Icon name={tileIcon(tile)} size="7rem" />
-              <p>{t.blurb}</p>
+              <p>{place.blurb}</p>
             </article>
           )}
           {t.kind === 'parking' && my.game.config.rules.bote && (

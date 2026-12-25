@@ -1,5 +1,3 @@
-import { bridgeAt } from './layout.ts';
-
 export interface Placement {
   x: number;
   z: number;
@@ -8,10 +6,10 @@ export interface Placement {
   y?: number;
 }
 type Row = [number, number, number?, number?];
-const at = (...rows: Row[]): Placement[] => rows.map(([x, z, ry = 0, s = 1]) => ({ x, z, ry, s }));
+export const at = (...rows: Row[]): Placement[] => rows.map(([x, z, ry = 0, s = 1]) => ({ x, z, ry, s }));
 const Q = Math.PI / 2;
 
-/** Ciudad interior: cada barrio queda detrás de su casilla y la fachada mira al televisor. */
+/** Bilbao, sin los puentes: cada barrio queda detrás de su casilla y la fachada mira al televisor. */
 export const CITY: Record<string, Placement[]> = {
   // Orilla sur y este: Ensanche, Abando, Abandoibarra
   fabrica: at([3.4, 3.5]),
@@ -48,9 +46,6 @@ export const CITY: Record<string, Placement[]> = {
   estadio: at([-0.8, -3.12]),
   funicular_estacion: at([0.42, -3.42, 0, 0.92]),
   chimenea_parque: at([1.34, -2.5, 0, 0.9]),
-  puente_piedra: [{ ...bridgeAt(-2.0, 0.7), y: -0.02 }],
-  pasarela_blanca: [{ ...bridgeAt(0.85, 0.75), y: -0.02 }],
-  puente_rojo: [{ ...bridgeAt(1.95, -1.4), y: -0.02, s: 0.9 }],
   terraza: at(
     [-1.62, 3.05],
     [-1.42, 3.12, 0.6],
@@ -64,7 +59,7 @@ export const CITY: Record<string, Placement[]> = {
   parterre: at([3.5, -2.45], [2.72, -2.02], [0.18, -0.75, 0.4], [-2.05, 2.05], [3.05, 1.92]),
 };
 
-/** Mobiliario repetido. */
+/** Mobiliario repetido de Bilbao. */
 export const TREES: Record<string, Placement[]> = {
   arbol_1: at(
     [-2.02, 3.62],

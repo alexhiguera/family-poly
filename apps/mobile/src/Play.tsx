@@ -1,12 +1,12 @@
 import {
   activePlayers,
   canDeclareBankruptcy,
-  cardAt,
-  DECKS,
+  cardText,
   debtOf,
   type GameEvent,
   JAIL_FINE,
   liquidationValue,
+  MAPS,
   minBid,
   netWorth,
   ownableAt,
@@ -31,6 +31,7 @@ import {
   Money,
   purseName,
   REASONS,
+  tileName,
   useNet,
   useStage,
 } from '@fp/ui';
@@ -76,14 +77,14 @@ function Scene({ game, me, free }: MyGame) {
     e?.type === 'money' && e.reason !== 'inicio' && (e.to === me.id || e.from === me.id)
       ? { value: e.to === me.id ? e.amount : -e.amount, reason: e.reason }
       : null;
-  const card = e?.type === 'cardDrawn' ? cardAt(e.deck, e.card) : null;
+  const card = e?.type === 'cardDrawn' ? cardText(game.config.map, e.deck, e.card) : null;
   const canThrow = free && !me.bankrupt && game.phase.name === 'roll' && game.phase.actor === me.id;
   return (
     <section className={`scene ${card ? 'with-card' : ''}`} aria-live="polite">
       {card && e?.type === 'cardDrawn' && (
         <article className={`drawn ${e.deck}`} key={e.n}>
           <small>
-            <Icon name="card" /> {DECKS[e.deck].name} · {playerOf(game, e.player).name}
+            <Icon name="card" /> {MAPS[game.config.map].decks[e.deck].name} · {playerOf(game, e.player).name}
           </small>
           <h2>{card.title}</h2>
           <p>{card.text}</p>
@@ -105,7 +106,7 @@ function Scene({ game, me, free }: MyGame) {
             <Avatar player={me} size="var(--spot)" />
             <p>
               <small>{me.bankrupt ? 'Fuera de la partida' : game.timeUp ? 'Último turno' : 'Estás en'}</small>
-              {!me.bankrupt && <b>{tileAt(me.position).name}</b>}
+              {!me.bankrupt && <b>{tileName(game, me.position)}</b>}
             </p>
           </div>
         )}
@@ -209,7 +210,7 @@ function BuyPanel({ game, me, free, go }: MyGame & { go: (tab: Tab) => void }) {
   const short = price - me.cash;
   return (
     <Panel title={<span className="sr-only">Decide si compras</span>} tone="bare tight buy">
-      <DeedCard tile={tile} compact />
+      <DeedCard tile={tile} game={game} compact />
       <div className="actions">
         {short > 0 && (
           <p className="warn">
@@ -253,7 +254,7 @@ function AuctionPanel({ game, me, free }: MyGame) {
     <Panel title="Subasta" tone="tight auction">
       <div className="stack">
         <button type="button" className="lot" style={groupVars(tile)} onClick={() => setDeed(true)}>
-          <b>{t.name}</b>
+          <b>{tileName(game, tile)}</b>
           <span>
             Vale {euros(t.price)} · Ver escritura <Icon name="info" />
           </span>
@@ -315,7 +316,7 @@ function AuctionPanel({ game, me, free }: MyGame) {
       </div>
       {deed && (
         <Modal title="En subasta" onClose={() => setDeed(false)}>
-          <DeedCard tile={tile} />
+          <DeedCard tile={tile} game={game} />
         </Modal>
       )}
     </Panel>
@@ -476,7 +477,7 @@ export function Standings({ game, me, worth }: { game: PublicState; me: Player; 
                   ? 'Sin conexión'
                   : p.inJail
                     ? 'En el Calabozo'
-                    : tileAt(p.position).name}
+                    : tileName(game, p.position)}
             </small>
           </span>
           {!p.bankrupt && <Money value={worth ? netWorth(game, p.id) : p.cash} />}

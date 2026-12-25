@@ -1,10 +1,11 @@
 import {
-  cardAt,
-  DECKS,
+  cardText,
   type GameEvent,
+  MAPS,
   netWorth,
   type Player,
   type PublicState,
+  placeAt,
   playerOf,
   type Trade,
   type TradeSide,
@@ -31,6 +32,7 @@ import {
   request,
   TimerRing,
   tileIcon,
+  tileName,
   useElapsed,
   useNet,
   useStage,
@@ -78,7 +80,7 @@ export function Game({ room }: { room: RoomView }) {
       </aside>
       <Moment game={game} />
       {inspected !== null && (
-        <Modal title={tileAt(inspected).name} onClose={() => useInspect.setState({ tile: null })}>
+        <Modal title={tileName(game, inspected)} onClose={() => useInspect.setState({ tile: null })}>
           <TileInfo tile={inspected} game={game} />
         </Modal>
       )}
@@ -348,7 +350,7 @@ function AuctionPanel({ game }: { game: PublicState }) {
         <Icon name="gavel" size="1.8rem" />
         <div>
           <small>Subasta</small>
-          <h2>{tile.name}</h2>
+          <h2>{tileName(game, a.tile)}</h2>
         </div>
         <TimerRing total={game.config.auctionSeconds} size={64} />
       </header>
@@ -389,7 +391,7 @@ function AuctionPanel({ game }: { game: PublicState }) {
   );
 }
 
-function Side({ side, player }: { side: TradeSide; player: Player }) {
+function Side({ game, side, player }: { game: PublicState; side: TradeSide; player: Player }) {
   const empty = side.cash === 0 && side.tiles.length === 0 && side.jailCards === 0;
   return (
     <div className="trade-side" style={tint(player)}>
@@ -398,7 +400,7 @@ function Side({ side, player }: { side: TradeSide; player: Player }) {
       {side.cash > 0 && <strong>{euros(side.cash)}</strong>}
       {side.tiles.map((t) => (
         <span key={t} className="chip" style={groupVars(t)}>
-          {tileAt(t).name}
+          {tileName(game, t)}
         </span>
       ))}
       {side.jailCards > 0 && (
@@ -419,8 +421,8 @@ function TradeCard({ trade, game }: { trade: Trade; game: PublicState }) {
         <Icon name="swap" /> Trato sobre la mesa
       </h2>
       <div>
-        <Side side={trade.give} player={from} />
-        <Side side={trade.want} player={to} />
+        <Side game={game} side={trade.give} player={from} />
+        <Side game={game} side={trade.want} player={to} />
       </div>
       <p className="muted">Decide {to.name}.</p>
     </section>
@@ -467,7 +469,7 @@ function headline(e: GameEvent, game: PublicState): Headline | null {
       return {
         icon: 'house',
         title: `Reparto para ${purseName(game, e.player)}`,
-        text: e.tiles.map((t) => tileAt(t).name).join(' · '),
+        text: e.tiles.map((t) => tileName(game, t)).join(' · '),
         player: playerOf(game, e.player),
       };
     case 'turnStarted':
@@ -479,7 +481,7 @@ function headline(e: GameEvent, game: PublicState): Headline | null {
     case 'bought':
       return {
         icon: tileIcon(e.tile),
-        title: tileAt(e.tile).name,
+        title: tileName(game, e.tile),
         text: `${purseName(game, e.player)} compra por ${euros(e.price)}`,
         player: playerOf(game, e.player),
       };
@@ -487,20 +489,20 @@ function headline(e: GameEvent, game: PublicState): Headline | null {
       return {
         icon: e.level === 5 ? 'hotel' : 'house',
         title: e.level === 5 ? '¡Hotel!' : e.level === 1 ? 'Primera casa' : `${e.level} casas`,
-        text: `${tileAt(e.tile).name}, de ${purseName(game, e.player)}`,
+        text: `${tileName(game, e.tile)}, de ${purseName(game, e.player)}`,
         player: playerOf(game, e.player),
       };
     case 'auctionStarted':
-      return { icon: 'gavel', title: '¡A subasta!', text: tileAt(e.tile).name };
+      return { icon: 'gavel', title: '¡A subasta!', text: tileName(game, e.tile) };
     case 'auctionEnded':
       return e.winner
         ? {
             icon: 'gavel',
             title: '¡Adjudicada!',
-            text: `${tileAt(e.tile).name} para ${purseName(game, e.winner)} por ${euros(e.amount)}`,
+            text: `${tileName(game, e.tile)} para ${purseName(game, e.winner)} por ${euros(e.amount)}`,
             player: playerOf(game, e.winner),
           }
-        : { icon: 'gavel', title: 'Desierta', text: `Nadie quiere ${tileAt(e.tile).name}` };
+        : { icon: 'gavel', title: 'Desierta', text: `Nadie quiere ${tileName(game, e.tile)}` };
     case 'jailed':
       return {
         icon: 'lock',
@@ -566,7 +568,7 @@ function Moment({ game }: { game: PublicState }) {
   const style = { '--ms': `${ms}ms` } as CSSProperties;
   if (view === '2d' && !IN_2D.has(e.type)) return null;
   if (e.type === 'cardDrawn') {
-    const card = cardAt(e.deck, e.card);
+    const card = cardText(game.config.map, e.deck, e.card);
     return (
       <div key={e.n} className={`big-card ${e.deck}`} style={style}>
         <div>
@@ -576,7 +578,7 @@ function Moment({ game }: { game: PublicState }) {
             </svg>
           </span>
           <article>
-            <small>{DECKS[e.deck].name}</small>
+            <small>{MAPS[game.config.map].decks[e.deck].name}</small>
             <h2>{card.title}</h2>
             <p>{card.text}</p>
           </article>
@@ -608,7 +610,7 @@ function TileInfo({ tile, game }: { tile: number; game: PublicState }) {
   const here = game.players.filter((p) => p.position === tile && !p.bankrupt);
   return (
     <div className="tile-info">
-      {'price' in t ? <DeedCard tile={tile} game={game} /> : <p>{t.blurb}</p>}
+      {'price' in t ? <DeedCard tile={tile} game={game} /> : <p>{placeAt(game.config.map, tile).blurb}</p>}
       {here.length > 0 && (
         <p className="row">
           {here.map((p) => (
@@ -649,7 +651,7 @@ function Accounts({ game }: { game: PublicState }) {
                       className={`chip ${game.deeds[t]!.mortgaged ? 'mortgaged' : ''}`}
                       style={groupVars(t)}
                     >
-                      {tileAt(t).name}
+                      {tileName(game, t)}
                       <Buildings level={game.deeds[t]!.level} />
                     </span>
                   ))}
@@ -675,7 +677,7 @@ function Accounts({ game }: { game: PublicState }) {
               </span>
               <small>
                 {REASONS[l.reason]}
-                {l.tile !== null && ` · ${tileAt(l.tile).name}`}
+                {l.tile !== null && ` · ${tileName(game, l.tile)}`}
               </small>
               <b>{euros(l.amount)}</b>
             </li>

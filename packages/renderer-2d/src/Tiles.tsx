@@ -1,9 +1,10 @@
-import { BOARD, GROUPS, isOwnable, type Tile, tileAt } from '@fp/game-engine';
+import { BOARD, GROUPS, isOwnable, type MapId, placeAt, type Tile } from '@fp/game-engine';
 import { number } from '@fp/shared';
 import { Clover, Crew } from '@fp/ui';
 import { memo } from 'react';
 import { cityThumb, fitName, TILE_ART } from './art.ts';
 import { CELL, CORNER, type Rect, SIZE, sideOf, tileFrame, tileRect } from './geometry.ts';
+import { LANDSCAPES } from './landscapes.ts';
 
 const GAP = 2;
 export const BAND = 28;
@@ -31,8 +32,8 @@ export function bandRect(id: number): Rect {
   }
 }
 
-function Art({ tile, x, y, size }: { tile: Tile; x: number; y: number; size: number }) {
-  const thumb = TILE_ART[tile.id];
+function Art({ map, tile, x, y, size }: { map: MapId; tile: Tile; x: number; y: number; size: number }) {
+  const thumb = TILE_ART[map][tile.id];
   if (thumb) return <image href={cityThumb(thumb)} x={x} y={y} width={size} height={size} />;
   const c = `translate(${x + size / 2} ${y + size / 2}) scale(${size / 62})`;
   if (tile.kind === 'card')
@@ -125,8 +126,9 @@ function Price({ tile, x, y }: { tile: Tile; x: number; y: number }) {
   );
 }
 
-function Face({ tile }: { tile: Tile }) {
-  const { id, name } = tile;
+function Face({ map, tile }: { map: MapId; tile: Tile }) {
+  const { id } = tile;
+  const { name } = placeAt(map, id);
   const color = bandColor(tile);
   // Con dos líneas de nombre todo se separa un poco del borde.
   const two = fitName(name, 86, 2, 17).lines.length > 1;
@@ -149,7 +151,7 @@ function Face({ tile }: { tile: Tile }) {
           <rect x="5" y="5" width="90" height={BAND} rx="6" fill="url(#b2-gloss)" />
         </>
       )}
-      <Art tile={tile} x={50 - size / 2} y={color ? 32 : 18} size={size} />
+      <Art map={map} tile={tile} x={50 - size / 2} y={color ? 32 : 18} size={size} />
       <Name text={name} x={50} y={two ? 115 : 120} width={86} size={16.5} />
       <Price tile={tile} x={50} y={143} />
     </g>
@@ -259,7 +261,8 @@ function Corners() {
 }
 
 /** Caras de las 40 casillas. Es estática: el estado se pinta en otra capa. */
-export const Tiles = memo(function Tiles() {
+export const Tiles = memo(function Tiles({ map }: { map: MapId }) {
+  const [light, dark] = LANDSCAPES[map].paper;
   return (
     <svg
       className="b2-layer b2-type"
@@ -269,8 +272,8 @@ export const Tiles = memo(function Tiles() {
     >
       <defs>
         <linearGradient id="b2-paper" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fffaf0" />
-          <stop offset="1" stopColor="#f8e8c4" />
+          <stop offset="0" stopColor={light} />
+          <stop offset="1" stopColor={dark} />
         </linearGradient>
         <linearGradient id="b2-gloss" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.4" />
@@ -290,7 +293,7 @@ export const Tiles = memo(function Tiles() {
         </pattern>
       </defs>
       {BOARD.filter((t) => sideOf(t.id) !== 'corner').map((t) => (
-        <Face key={t.id} tile={tileAt(t.id)} />
+        <Face key={t.id} map={map} tile={t} />
       ))}
       <Corners />
     </svg>

@@ -1,4 +1,4 @@
-import { cardAt, DECKS, type Dice } from '@fp/game-engine';
+import { cardText, type Dice, MAPS, type MapId } from '@fp/game-engine';
 import { CardBack, Clover, Crew, DicePair, type PlayingEvent, useStage } from '@fp/ui';
 import { type CSSProperties, useRef } from 'react';
 import { DECK_SPOTS } from './geometry.ts';
@@ -31,10 +31,10 @@ export function DicePlaza() {
 }
 
 /** Carta que sale de su mazo, gira y se lee en el centro. */
-export function CardShow({ current }: { current: PlayingEvent | null }) {
+export function CardShow({ map, current }: { map: MapId; current: PlayingEvent | null }) {
   const event = current?.event;
   if (event?.type !== 'cardDrawn') return null;
-  const card = cardAt(event.deck, event.card);
+  const card = cardText(map, event.deck, event.card);
   const spot = DECK_SPOTS[event.deck];
   const style = {
     '--ms': `${current!.duration}ms`,
@@ -50,7 +50,7 @@ export function CardShow({ current }: { current: PlayingEvent | null }) {
             <svg viewBox="-34 -34 68 68" aria-hidden>
               {event.deck === 'suerte' ? <Clover /> : <Crew />}
             </svg>
-            {DECKS[event.deck].name}
+            {MAPS[map].decks[event.deck].name}
           </header>
           <h3>{card.title}</h3>
           <p>{card.text}</p>
