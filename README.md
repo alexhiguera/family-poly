@@ -1,7 +1,7 @@
 # Family Poly
 
-Juego de mesa inmobiliario ambientado en Bilbao para 2 a 6 personas. El televisor muestra el tablero (en 3D o en 2D)
-y cada persona juega con su móvil. Funciona en la red de casa: sin Internet, sin cuentas y sin nube.
+Juego de mesa inmobiliario con tableros de Bilbao, Nueva York y Londres, para 2 a 6 personas. El televisor muestra el
+tablero (en 3D o en 2D) y cada persona juega con su móvil. Funciona en la red de casa: sin Internet, sin cuentas y sin nube.
 
 ![Portada](docs/evidencias/tele/portada.webp)
 
@@ -14,7 +14,7 @@ misma wifi.
    `npm ci && npm run package`.
 2. Abre **Family Poly.bat** en Windows, **Family Poly.command** en macOS o **family-poly.sh** en Linux.
 3. La primera vez, permite el acceso en redes **privadas** cuando pregunte el cortafuegos.
-4. En el navegador que se abre: *Nueva partida* → *Crear la sala*. Tecla **F** para pantalla completa.
+4. En el navegador que se abre: *Nueva partida* → elige la ciudad → *Crear la sala*. Tecla **F** para pantalla completa.
 5. Cada persona escanea el QR, escribe su nombre, elige ficha y pulsa *Listo*. Después, *¡Empezar!*
 
 **Bots.** En la sala, *Añadir bot* sienta a un jugador que maneja el ordenador. Sirve para probar el juego con un solo móvil,

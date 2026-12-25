@@ -8,13 +8,14 @@ No se usan imágenes, modelos, sonidos ni textos de terceros. Todo se sirve desd
 | --- | --- | --- |
 | Fichas, ciudad, casas, hotel, dado, moneda, trofeo | `assets/bob/**/*.pipe` → `assets/models/**/*.glb` | Código para Bob: `npm run models` |
 | Miniaturas de modelos | `assets/thumbs/{tokens,city}` | Fotografías de los modelos: `scripts/lib/models` |
+| Miniaturas de tableros | `assets/thumbs/maps/*.webp` | Capturas del tablero 3D: `scripts/lib/mapas.mjs` |
 | Reversos de cartas | `assets/thumbs/cartas/*.svg` | `scripts/lib/cartas.tsx` a partir de `packages/ui/src/Deck.tsx` |
 | Tablero e ilustración 2D, iconos, logotipo | `packages/renderer-2d`, `packages/ui` | SVG y lienzo en el código |
 | Texturas 3D (tablero, agua, asfalto, baldosa) | `packages/renderer-3d/src` | Dibujadas al arrancar |
 | Música, ambiente y efectos | `packages/audio/src` | Síntesis en tiempo real; partituras propias |
-| Reglamento y cartas | `RULEBOOK.md`, `packages/game-engine/src/cards.ts` | Redacción propia |
+| Reglamento y cartas | `RULEBOOK.md`, `packages/game-engine/src/maps.ts` | Redacción propia |
 
-Los edificios se inspiran en lugares de Bilbao, simplificados como juguetes. La oficina de cristal con el rótulo R3ZON se
+Los edificios se inspiran en lugares de Bilbao, Nueva York y Londres, simplificados como juguetes. La oficina de cristal con el rótulo R3ZON se
 incluye por encargo. La carpeta `references/` está vacía: no se ha usado ninguna imagen de referencia.
 
 ## Tipografías

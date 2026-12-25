@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.0 — 25 de diciembre de 2026
+
+- Dos tableros nuevos, Nueva York y Londres, con sus lugares, cartas, paisaje 2D y ciudad 3D. Mismas reglas y precios.
+- Selector de ciudad con miniaturas en *Nueva partida* y en los ajustes de la sala.
+- *Continuar partida* indica la ciudad. Las partidas anteriores se abren en Bilbao.
+- Corregido: con *Movimiento tranquilo*, los vehículos del tablero 2D aparecían fuera de su sitio.
+
 ## 1.2.0 — 25 de diciembre de 2026
 
 - Tablero 2D y 3D: las casillas de cada lado se leen desde fuera, como en un tablero de mesa.

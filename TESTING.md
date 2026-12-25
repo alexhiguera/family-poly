@@ -1,11 +1,11 @@
 # Pruebas
 
-Resultados del 25 de diciembre de 2026, versión 1.2.0. La auditoría de dependencias y el rendimiento son de la 1.0.0.
+Resultados del 25 de diciembre de 2026, versión 1.3.0. El recorrido del móvil es de la 1.2.0; la auditoría de dependencias y el rendimiento son de la 1.0.0.
 
 | Conjunto | Orden | Resultado |
 | --- | --- | --- |
 | Tipos y estilo | `npm run typecheck && npm run lint` | Sin errores |
-| Unitarias y simulaciones | `npm test` | 160 de 160 (unos 12 s) |
+| Unitarias y simulaciones | `npm test` | 164 de 164 (unos 12 s) |
 | Partidas con navegador | `npm run test:e2e` | 14 de 14 (1,8 min) |
 | Recorrido completo del móvil | `npx tsx tests/movil-mando.ts` | Sin problemas (1 min) |
 | Dependencias | `npm audit --omit=dev` | 0 vulnerabilidades |
@@ -52,6 +52,8 @@ Partida larga de 64 rondas a velocidad máxima en 3D: memoria estable (34 → 37
 
 Capturas en [docs/evidencias](docs/evidencias). Televisor a 1366×768, 1080p, 1440p y 4K; móviles desde 320 px, en vertical y
 horizontal. En la 1.2.0 se revisaron los dos tableros a 1080p con casas, hoteles e hipotecas en los cuatro lados.
+En la 1.3.0, Nueva York y Londres en 2D y 3D, el selector, la sala y una partida en Nueva York (tele y móvil). El 3D de las tres
+ciudades pesa parecido: entre 1,05 y 1,12 millones de triángulos en calidad alta.
 
 ## Red
 

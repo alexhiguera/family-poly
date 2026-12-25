@@ -1,9 +1,9 @@
 # Progreso
 
-- **Estado**: versión 1.2.0 completa y publicada en el repositorio privado.
-- **Última tarea**: tablero legible desde fuera, dados 3D en el móvil, cartas verticales y paso de casilla deslizando.
+- **Estado**: versión 1.3.0 completa en `main`, sin publicar. `release/` sigue en la 1.2.0: falta `npm run package`.
+- **Última tarea**: tableros de Nueva York y Londres, y selector de ciudad con miniaturas.
 - **Tarea actual**: ninguna.
-- **Pruebas**: 160 unitarias y 14 de navegador en verde ([TESTING.md](TESTING.md)).
+- **Pruebas**: 164 unitarias y 14 de navegador en verde ([TESTING.md](TESTING.md)).
 - **Bloqueos**: ninguno ([BLOCKERS.md](BLOCKERS.md)).
 - **Último commit**: `git log -1`.
 

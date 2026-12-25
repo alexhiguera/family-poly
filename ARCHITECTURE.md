@@ -39,6 +39,18 @@ animaciones más 0,9 s y aplica la jugada con `applyAction`, como la de un móvi
 deshipotecan, responden a tratos y ofrecen dinero por la calle que les falta (esperan 20 s la respuesta). Su asiento no tiene
 PIN ni se puede reclamar.
 
+## Ciudades
+
+El tablero, los precios y el efecto de cada carta son únicos (`board.ts`, `cards.ts`). La ciudad es `config.map` y solo cambia
+nombres, textos y dibujo:
+
+- `packages/game-engine/src/maps.ts`: lugares y textos de las cartas.
+- `packages/renderer-2d/src/landscapes.ts` y `art.ts`: paisaje e ilustración de cada casilla.
+- `packages/renderer-3d/src/sites.ts`: río, edificios y tráfico.
+
+Las partidas guardadas antes de que hubiera ciudades se abren en Bilbao. Para añadir otra: un identificador en `MAP_IDS`, sus
+datos en esos archivos (TypeScript avisa de lo que falte) y su miniatura con `scripts/lib/mapas.mjs`.
+
 ## Conexión y sesiones
 
 - Cada asiento tiene un secreto en su móvil y un PIN de 4 cifras visible en la tele, con límite de 8 intentos por minuto.
@@ -55,7 +67,7 @@ exportaciones no contienen secretos ni PIN.
 
 ## 3D
 
-- Modelos GLB de Bob con meshopt (3 MB en total), instanciados. El tablero es una textura dibujada en un lienzo.
+- Modelos GLB de Bob con meshopt (4,5 MB en total, de tres ciudades), instanciados. El tablero es una textura dibujada en un lienzo.
 - Todo el movimiento usa tiempo real, no fotogramas.
 - Cuatro calidades (`quality.ts`); un monitor baja la resolución y, si no basta, la calidad.
 - Si WebGL falla, la partida sigue en 2D.

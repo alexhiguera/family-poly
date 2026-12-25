@@ -2,7 +2,7 @@
 
 ## Idea
 
-Una maqueta de Bilbao sobre la mesa del salón: juguete bueno, colores vivos y fichas de metal. Todo debe leerse desde el
+Una maqueta de la ciudad elegida (Bilbao, Nueva York o Londres) sobre la mesa del salón: juguete bueno, colores vivos y fichas de metal. Todo debe leerse desde el
 sofá y poder manejarse con una mano.
 
 ## Identidad

@@ -4,10 +4,13 @@ Texto propio. El juego aplica estas reglas; nadie tiene que vigilarlas.
 
 ## Objetivo
 
-Compra lugares de Bilbao, cobra alquileres y construye. En la **partida larga** gana la última persona que no ha
+Compra lugares de la ciudad, cobra alquileres y construye. En la **partida larga** gana la última persona que no ha
 quebrado. En la **partida rápida** gana quien tenga más patrimonio al acabar el tiempo.
 
 ## Preparación
+
+Elige tablero: **Bilbao, Nueva York o Londres**. Cambian los lugares, los nombres de los mazos y casillas, las cartas y el
+paisaje; los precios, los alquileres y lo que hace cada carta son iguales. Este reglamento usa los nombres de Bilbao.
 
 Entre 2 y 6 jugadores; los que falten pueden ser bots, que siguen estas mismas reglas. Todos salen de la Salida con el dinero acordado (1.500 € si no se cambia). El orden de turno se
 sortea.
@@ -120,6 +123,8 @@ dinero que falta. Quien maneja la tele puede hacer lo mismo con *Jugar por…* s
 intereses. El bote empieza en 0 € y vuelve a 0 € al cobrarse.
 
 ## Propiedades
+
+Lugares de Bilbao. En Nueva York y Londres, la casilla de la misma posición tiene las mismas cifras.
 
 | Grupo | Lugar | Precio | Solar | 1 casa | 2 | 3 | 4 | Hotel | Cada casa | Hipoteca |
 | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
