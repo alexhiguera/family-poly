@@ -22,7 +22,7 @@ await build({
   logLevel: 'error',
   build: { outDir: clientDir, rollupOptions: { input: join(root, 'apps/mobile/index.html') } },
 });
-symlinkSync(join(root, 'assets/thumbs'), join(clientDir, 'thumbs'));
+for (const dir of ['thumbs', 'models']) symlinkSync(join(root, 'assets', dir), join(clientDir, dir));
 
 const problems: string[] = [];
 
@@ -46,6 +46,8 @@ async function phone(browser: typeof chrome, options: object, name: string): Pro
   const self: Phone = { name, page, context };
   page.on('console', (m) => {
     if (self.offline && /WebSocket|ERR_CONNECTION|Could not connect/i.test(m.text())) return;
+    // Lo provoca hacer capturas de un lienzo 3D sin tarjeta gráfica.
+    if (m.text().includes('GPU stall due to ReadPixels')) return;
     if (m.type() === 'error' || m.type() === 'warning') problems.push(`[consola ${name}] ${m.text()}`);
   });
   page.on('pageerror', (e) => problems.push(`[error ${name}] ${e.message}`));
@@ -202,14 +204,21 @@ async function main() {
   await start();
   queue.push(1, 2);
   await ip.page.getByRole('button', { name: 'Lanzar los dados' }).waitFor({ timeout: 15000 });
+  await Promise.all(phones.map((p) => p.page.locator('.tray[data-listo]').waitFor()));
   await all(phones, '06-turno');
   await ip.page.getByRole('button', { name: 'Lanzar los dados' }).dblclick();
   await ip.page.getByText('Lanzas los dados…').waitFor();
   await Promise.all([shot(ip, '07-dados'), shot(an, '07-dados')]);
   const faces = async (p: Phone) =>
-    p.page.locator('.scene .die').evaluateAll((d) => d.map((x) => x.getAttribute('aria-label')).join());
+    p.page
+      .locator('.tray')
+      .evaluate((t) =>
+        [...t.querySelectorAll('[role=img]')]
+          .map((x) => x.getAttribute('aria-label')!.replace(/[^0-9]/g, ''))
+          .join(''),
+      );
   const [seenA, seenB] = await Promise.all([faces(ip), faces(an)]);
-  if (seenA !== 'Dado: 1,Dado: 2' || seenA !== seenB) problems.push(`dados distintos: ${seenA} / ${seenB}`);
+  if (seenA !== '12' || seenA !== seenB) problems.push(`dados distintos: ${seenA} / ${seenB}`);
   await host.ask('host:speed', { speed: 2.5 });
 
   step('compra y subasta');
@@ -224,7 +233,23 @@ async function main() {
   await shot(ip, '09-terminar');
   await ip.page.getByRole('button', { name: 'Terminar turno' }).click();
   queue.push(4, 2);
-  await an.page.getByRole('button', { name: 'Lanzar los dados' }).click();
+  // Esta tirada se hace con el dedo: arrastrar los dados y soltarlos.
+  await an.page.getByText('Arrastra los dados y suéltalos').waitFor();
+  const tray = (await an.page.locator('.tray canvas').boundingBox())!;
+  const [x, y] = [tray.x + tray.width * 0.25, tray.y + tray.height * 0.6];
+  await an.page.mouse.click(x, y);
+  await an.page.waitForTimeout(400);
+  if (!(await an.page.getByRole('button', { name: 'Lanzar los dados' }).isVisible()))
+    problems.push('un toque sin arrastrar ha lanzado los dados');
+  await an.page.mouse.move(x, y);
+  await an.page.mouse.down();
+  for (let i = 1; i <= 12; i++) {
+    await an.page.mouse.move(x + tray.width * 0.05 * i, y - tray.height * 0.02 * i);
+    if (i === 8) await an.page.screenshot({ path: join(out, '09-arrastre-android.png') });
+  }
+  await an.page.mouse.up();
+  await an.page.getByText('Lanzas los dados…').waitFor();
+  await an.page.screenshot({ path: join(out, '09-vuelo-android.png') });
   await an.page.getByRole('button', { name: 'A subasta' }).click();
   await ip.page.getByRole('button', { name: 'Retirarme' }).waitFor();
   await all(phones, '10-subasta');
@@ -262,9 +287,12 @@ async function main() {
   await shot(ip, '16-operar');
   await ip.page.getByRole('button', { name: /Construir casa/ }).click();
   await ip.page.getByText('Construido.').waitFor();
-  await ip.page.locator('.modal-body').evaluate((e) => e.scrollTo(0, 9999));
+  // Al construir se ve el tablero del móvil, con la casilla señalada.
+  await ip.page.locator('.cell.built').waitFor();
+  await ip.page.waitForTimeout(3000);
   await shot(ip, '17-construido');
-  await ip.page.getByRole('button', { name: 'Cerrar' }).click();
+  if (!(await ip.page.locator('.map').isVisible())) problems.push('tras construir no se queda en el mapa');
+  await tab(ip, 'Bienes');
   await property(ip, 'Tranvía de la Ría').click();
   await shot(ip, '18-hipotecada');
   await ip.page.getByRole('button', { name: /Levantar hipoteca/ }).click();
@@ -276,6 +304,18 @@ async function main() {
   await all(phones, '19-mapa');
   await mi.page.getByRole('button', { name: /^Gran Vía/ }).click();
   await shot(mi, '20-casilla');
+  const swipe = async (dx: number, name: string) => {
+    await mi.page.waitForTimeout(300);
+    await mi.page.mouse.move(160, 300);
+    await mi.page.mouse.down();
+    await mi.page.mouse.move(160 + dx / 2, 304, { steps: 4 });
+    await mi.page.mouse.move(160 + dx, 306, { steps: 4 });
+    await mi.page.mouse.up();
+    await mi.page.getByRole('dialog', { name }).waitFor();
+  };
+  await swipe(-110, 'Salida');
+  await swipe(110, 'Gran Vía');
+  await swipe(110, 'Ronda de Pintxos');
   await mi.page.getByRole('button', { name: 'Cerrar' }).click();
   await mi.page.getByRole('button', { name: /^Aparcamiento/ }).click();
   await shot(mi, '20-aparcamiento');

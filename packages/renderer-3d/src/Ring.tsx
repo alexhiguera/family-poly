@@ -245,6 +245,9 @@ export function Pop({
   );
 }
 
+/** Los edificios dan la fachada hacia fuera, igual que los rótulos. */
+const facing = (id: number) => Math.atan2(...tilePose(id).out);
+
 function Constructions() {
   const deeds = useStage((s) => s.game?.deeds);
   const players = useStage((s) => s.game?.players);
@@ -259,7 +262,9 @@ function Constructions() {
         const [x, z] = onTile(id, 0, -0.62);
         return (
           <Pop key={`${id}-hotel`} position={[x, TOP, z]} height={1.8} scale={0.95}>
-            <Model url={propUrl('hotel')} />
+            <group rotation-y={facing(id)}>
+              <Model url={propUrl('hotel')} />
+            </group>
           </Pop>
         );
       }
@@ -267,7 +272,9 @@ function Constructions() {
         const [x, z] = onTile(id, (i - 1.5) * 0.235, -0.63);
         return (
           <Pop key={`${id}-${i}`} position={[x, TOP, z]} scale={0.95}>
-            <Model url={propUrl('casa')} />
+            <group rotation-y={facing(id)}>
+              <Model url={propUrl('casa')} />
+            </group>
           </Pop>
         );
       });
@@ -375,9 +382,9 @@ function Pot() {
       const level = Math.floor(i / 4);
       m.compose(
         new Vector3(
-          x + 0.36 + (stack % 2) * 0.3 + Math.sin(i * 7) * 0.012,
+          x - 0.36 - (stack % 2) * 0.3 + Math.sin(i * 7) * 0.012,
           TOP + 0.03 + level * 0.034,
-          z + 0.3 + Math.floor(stack / 2) * 0.27,
+          z - 0.3 - Math.floor(stack / 2) * 0.27,
         ),
         q.setFromAxisAngle(new Vector3(0, 1, 0), i * 1.3),
         new Vector3(0.8, 0.8, 0.8),

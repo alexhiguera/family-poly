@@ -1,6 +1,6 @@
 import { BOARD, playerOf, tileAt } from '@fp/game-engine';
 import { colorHex, euros } from '@fp/shared';
-import { Avatar, Icon, tileColor, tileIcon } from '@fp/ui';
+import { Avatar, Buildings, Icon, tileColor, tileIcon } from '@fp/ui';
 import { type CSSProperties, useState } from 'react';
 import { TileSheet } from './Estate.tsx';
 import { useMyGame } from './useGame.ts';
@@ -13,7 +13,9 @@ function cell(id: number): { gridRow: number; gridColumn: number; side: string }
   return { gridRow: id - 29, gridColumn: 11, side: 'east' };
 }
 
-export function MapTab() {
+const ALL = BOARD.map((t) => t.id);
+
+export function MapTab({ built, onBuilt }: { built: number | null; onBuilt: (tile: number) => void }) {
   const { game, me } = useMyGame();
   const [open, setOpen] = useState<number | null>(null);
   const alive = game.players.filter((p) => !p.bankrupt);
@@ -30,7 +32,7 @@ export function MapTab() {
             <button
               type="button"
               key={t.id}
-              className={`cell ${side} ${t.kind} ${here.some((p) => p.id === me.id) ? 'me' : ''} ${deed?.mortgaged ? 'mortgaged' : ''}`}
+              className={`cell ${side} ${t.kind} ${here.some((p) => p.id === me.id) ? 'me' : ''} ${deed?.mortgaged ? 'mortgaged' : ''} ${built === t.id ? 'built' : ''}`}
               style={
                 {
                   ...place,
@@ -42,7 +44,7 @@ export function MapTab() {
               onClick={() => setOpen(t.id)}
             >
               {t.kind !== 'street' && <Icon name={tileIcon(t.id)} size="62%" />}
-              {deed && deed.level > 0 && <em>{deed.level === 5 ? 'H' : deed.level}</em>}
+              {deed && deed.level > 0 && <Buildings level={deed.level} />}
               {here.length > 0 && (
                 <span className={`dots n${here.length}`}>
                   {here.map((p) => (
@@ -68,8 +70,21 @@ export function MapTab() {
           {game.config.rules.bote && <p className="pot">Bote: {euros(game.pot)}</p>}
         </div>
       </div>
-      <p className="quiet">Toca una casilla para ver su ficha. El borde indica de quién es.</p>
-      {open !== null && <TileSheet tile={open} onClose={() => setOpen(null)} />}
+      <p className="quiet">
+        Toca una casilla para ver su ficha y desliza para pasar a la siguiente. El borde indica de quién es.
+      </p>
+      {open !== null && (
+        <TileSheet
+          tile={open}
+          tiles={ALL}
+          onTile={setOpen}
+          onClose={() => setOpen(null)}
+          onBuilt={(tile) => {
+            setOpen(null);
+            onBuilt(tile);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 ## Pendientes de una persona
 
 - [ ] Partida real con móviles Android y iPhone en la wifi de casa.
+- [ ] Lanzar los dados arrastrándolos en un móvil de verdad: tacto, fluidez y vibración.
 - [ ] Escuchar música y efectos en el televisor y ajustar volúmenes.
 - [ ] Probar los lanzadores de macOS y Linux de escritorio.
 
@@ -22,3 +23,4 @@ Pasos y detalles en [FINAL_REPORT.md](FINAL_REPORT.md).
 - [x] Pruebas unitarias y de extremo a extremo
 - [x] Ambiente navideño
 - [x] Bots opcionales
+- [x] Casillas orientadas hacia fuera, dados 3D en el móvil, cartas verticales, deslizar entre casillas y mapa al construir

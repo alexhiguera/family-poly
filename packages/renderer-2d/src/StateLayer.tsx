@@ -2,14 +2,20 @@ import { BOARD, type Deed, type Player, type PublicState, tileAt } from '@fp/gam
 import { colorHex, number } from '@fp/shared';
 import type { PlayingEvent } from '@fp/ui';
 import { type CSSProperties, memo } from 'react';
-import { center, SIZE, sideOf, tileBox, tileRect } from './geometry.ts';
+import { center, SIZE, sideOf, tileAngle, tileBox, tileFrame, tileRect } from './geometry.ts';
 import { bandRect } from './Tiles.tsx';
 
 export const tokenThumb = (token: string): string => `/thumbs/tokens/${token}.webp`;
 
-function House({ x, y, fresh }: { x: number; y: number; fresh: boolean }) {
+interface Building {
+  x: number;
+  y: number;
+  angle: number;
+  fresh: boolean;
+}
+function House({ x, y, angle, fresh }: Building) {
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
       <g className={fresh ? 'b2-drop' : undefined}>
         <ellipse cy="10" rx="11" ry="2.600" opacity="0.35" />
         <path
@@ -32,9 +38,9 @@ function House({ x, y, fresh }: { x: number; y: number; fresh: boolean }) {
     </g>
   );
 }
-function Hotel({ x, y, fresh }: { x: number; y: number; fresh: boolean }) {
+function Hotel({ x, y, angle, fresh }: Building) {
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
       <g className={fresh ? 'b2-drop' : undefined}>
         <ellipse cy="12" rx="22" ry="3" opacity="0.35" />
         <path d="M-19-4V12H19V-4Z" fill="#fff7e4" stroke="#17323b" strokeWidth="1.200" />
@@ -108,9 +114,7 @@ const TileState = memo(function TileState({
   const b = bandRect(tile);
   const vertical = b.h > b.w;
   const mid = center(b);
-  // En los lados el hotel es más ancho que la franja: entra un poco en la casilla.
-  const hotel = vertical ? { x: mid.x + (sideOf(tile) === 'left' ? -12 : 12), y: mid.y } : mid;
-  const stampY = { bottom: 74, top: 88, left: 68, right: 68, corner: 80 }[sideOf(tile)];
+  const angle = tileAngle(tile);
   const isStreet = tileAt(tile).kind === 'street';
   const spot = (i: number, n: number) => {
     const d = (i - (n - 1) / 2) * 21.5;
@@ -138,9 +142,14 @@ const TileState = memo(function TileState({
         deed.level > 0 &&
         deed.level < 5 &&
         Array.from({ length: deed.level }, (_, i) => (
-          <House key={i} {...spot(i, deed.level)} fresh={builtLevel === deed.level && i === deed.level - 1} />
+          <House
+            key={i}
+            {...spot(i, deed.level)}
+            angle={angle}
+            fresh={builtLevel === deed.level && i === deed.level - 1}
+          />
         ))}
-      {deed.level === 5 && <Hotel {...hotel} fresh={builtLevel === 5} />}
+      {deed.level === 5 && <Hotel {...mid} angle={angle} fresh={builtLevel === 5} />}
       {deed.mortgaged && (
         <g className="b2-mortgage">
           <rect
@@ -152,7 +161,7 @@ const TileState = memo(function TileState({
             fill="#26414b"
             opacity="0.45"
           />
-          <g transform={`translate(${center(r).x} ${r.y + stampY}) rotate(-12)`}>
+          <g transform={`${tileFrame(tile)} translate(50 74) rotate(-12)`}>
             <rect
               x="-49"
               y="-13"
@@ -232,7 +241,7 @@ function SaleTag({
 
 function Pot({ amount }: { amount: number }) {
   return (
-    <g transform="translate(80 137)">
+    <g transform={`${tileFrame(20)} translate(80 137)`}>
       <rect x="-62" y="-17" width="124" height="34" rx="17" fill="#17323b" stroke="#ffc23c" strokeWidth="3" />
       <circle cx="-44" r="10.500" fill="#ffc23c" stroke="#b9780d" strokeWidth="2" />
       <text x="-44" y="5" textAnchor="middle" fontSize="14" fontWeight={700} fill="#7a4c00">

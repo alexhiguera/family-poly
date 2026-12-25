@@ -1,9 +1,9 @@
 import { BOARD, GROUPS, isOwnable, type Tile, tileAt } from '@fp/game-engine';
 import { number } from '@fp/shared';
 import { Clover, Crew } from '@fp/ui';
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
 import { cityThumb, fitName, TILE_ART } from './art.ts';
-import { type Rect, SIZE, sideOf, tileRect } from './geometry.ts';
+import { CELL, CORNER, type Rect, SIZE, sideOf, tileFrame, tileRect } from './geometry.ts';
 
 const GAP = 2;
 export const BAND = 28;
@@ -127,71 +127,31 @@ function Price({ tile, x, y }: { tile: Tile; x: number; y: number }) {
 
 function Face({ tile }: { tile: Tile }) {
   const { id, name } = tile;
-  const r = tileRect(id);
-  const side = sideOf(id);
   const color = bandColor(tile);
-  const b = bandRect(id);
-  const cx = r.x + r.w / 2;
-  const upright = side === 'bottom' || side === 'top';
   // Con dos líneas de nombre todo se separa un poco del borde.
-  const two = fitName(name, upright ? 86 : color ? 112 : 142, 2, 17).lines.length > 1;
-  let body: ReactNode;
-  if (upright) {
-    const up = side === 'bottom';
-    const size = color ? 72 : 78;
-    const artY = up ? r.y + (color ? 32 : 18) : r.y + (color ? 57 : 60);
-    body = (
-      <>
-        <Art tile={tile} x={cx - size / 2} y={artY} size={size} />
-        <Name
-          text={name}
-          x={cx}
-          y={up ? r.y + (two ? 115 : 120) : r.y + (two ? 26 : 24)}
-          width={86}
-          size={16.5}
-        />
-        <Price tile={tile} x={cx} y={up ? r.y + 143 : r.y + (two ? 51 : 47)} />
-      </>
-    );
-  } else {
-    const x0 = side === 'left' ? r.x + 6 : r.x + (color ? 36 : 6);
-    const w = color ? 118 : 148;
-    const size = 62;
-    const plain = tile.kind === 'card';
-    body = (
-      <>
-        <Art tile={tile} x={plain ? x0 + w / 2 - size / 2 : x0 + w - size - 1} y={r.y + 36} size={size - 2} />
-        <Name text={name} x={x0 + w / 2} y={r.y + (two ? 25 : 22)} width={w - 6} size={17} />
-        <Price tile={tile} x={x0 + (w - size) / 2 + 1} y={r.y + 70} />
-      </>
-    );
-  }
+  const two = fitName(name, 86, 2, 17).lines.length > 1;
+  const size = color ? 72 : 78;
   return (
-    <g>
-      <rect
-        x={r.x + GAP}
-        y={r.y + GAP}
-        width={r.w - GAP * 2}
-        height={r.h - GAP * 2}
-        rx="9"
-        fill="url(#b2-paper)"
-      />
+    <g transform={tileFrame(id)}>
+      <rect x={GAP} y={GAP} width={CELL - GAP * 2} height={CORNER - GAP * 2} rx="9" fill="url(#b2-paper)" />
       {color && (
         <>
           <rect
-            x={r.x + 5}
-            y={r.y + 5}
-            width={r.w - 10}
-            height={r.h - 10}
+            x="5"
+            y="5"
+            width="90"
+            height="150"
             rx="7"
             fill={color}
             opacity={tile.kind === 'street' ? 0.17 : 0.1}
           />
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="6" fill={color} />
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="6" fill="url(#b2-gloss)" />
+          <rect x="5" y="5" width="90" height={BAND} rx="6" fill={color} />
+          <rect x="5" y="5" width="90" height={BAND} rx="6" fill="url(#b2-gloss)" />
         </>
       )}
-      {body}
+      <Art tile={tile} x={50 - size / 2} y={color ? 32 : 18} size={size} />
+      <Name text={name} x={50} y={two ? 115 : 120} width={86} size={16.5} />
+      <Price tile={tile} x={50} y={143} />
     </g>
   );
 }
@@ -239,27 +199,27 @@ function Corners() {
           Cobras al pasar
         </text>
       </g>
-      {/* Calabozo */}
+      {/* Calabozo: el rótulo se lee desde la izquierda y las visitas, desde abajo. */}
       <g transform={`translate(0 ${c})`}>
         <rect x="2" y="2" width="156" height="156" rx="12" fill="url(#b2-paper)" />
-        <rect x="46" y="34" width="106" height="88" rx="9" fill="#6f8790" />
-        <rect x="46" y="34" width="106" height="88" rx="9" fill="url(#b2-bricks)" />
-        <image href={cityThumb('calabozo')} x="57" y="35" width="84" height="84" opacity="0.9" />
+        <rect x="46" y="8" width="106" height="106" rx="9" fill="#6f8790" />
+        <rect x="46" y="8" width="106" height="106" rx="9" fill="url(#b2-bricks)" />
+        <image href={cityThumb('calabozo')} x="54" y="16" width="90" height="90" opacity="0.9" />
         <text
-          transform="translate(29 78) rotate(-90)"
+          transform="translate(20 64) rotate(90)"
           textAnchor="middle"
-          fontSize="15"
-          fontWeight={600}
+          fontSize="19"
+          fontWeight={700}
           fill={INK}
         >
-          De visita
-        </text>
-        <text x="80" y="26" textAnchor="middle" fontSize="20" fontWeight={700} fill={INK}>
           El Calabozo
+        </text>
+        <text x="112" y="141" textAnchor="middle" fontSize="15" fontWeight={600} fill={INK}>
+          De visita
         </text>
       </g>
       {/* Aparcamiento */}
-      <g>
+      <g transform={tileFrame(20)}>
         <rect x="2" y="2" width="156" height="156" rx="12" fill="#56666d" />
         <g stroke="#fff7e4" strokeWidth="3.500" strokeLinecap="round" opacity="0.8">
           <path d="M52 50V112M108 50V112" />
@@ -271,7 +231,7 @@ function Corners() {
         </text>
       </g>
       {/* Al Calabozo */}
-      <g transform={`translate(${c} 0)`}>
+      <g transform={tileFrame(30)}>
         <rect x="2" y="2" width="156" height="156" rx="12" fill="url(#b2-police)" />
         <circle cx="80" cy="84" r="52" fill="#fff" opacity="0.12" />
         <image href={cityThumb('calabozo')} x="33" y="28" width="94" height="94" />

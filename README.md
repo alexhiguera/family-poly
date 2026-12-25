@@ -20,6 +20,8 @@ misma wifi.
 **Bots.** En la sala, *Añadir bot* sienta a un jugador que maneja el ordenador. Sirve para probar el juego con un solo móvil,
 para completar la mesa o para ver una partida entera sin ningún móvil (con dos bots o más).
 
+**Dados.** Pulsa *Lanzar los dados* o arrástralos con el dedo y suéltalos. El resultado lo decide siempre el servidor.
+
 Desde el código fuente: `npm start` instala, compila si hace falta y abre el juego.
 
 > **WSL.** Si el servidor corre dentro de WSL, los móviles no llegan a él: usa el paquete desde Windows. Y no lo abras

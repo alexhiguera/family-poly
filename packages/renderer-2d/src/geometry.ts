@@ -51,6 +51,14 @@ export function sideOf(id: number): Side {
   return (['bottom', 'left', 'top', 'right'] as const)[Math.floor(id / 10)]!;
 }
 
+/** Giro de cada lado: el pie de la casilla mira hacia fuera, como en un tablero de mesa. */
+export const tileAngle = (id: number): number => [0, 90, 180, -90][Math.floor(id / 10)]!;
+/** Lleva a su sitio una casilla dibujada en vertical, con la franja arriba y 100 (o 160) × 160. */
+export function tileFrame(id: number): string {
+  const c = center(tileRect(id));
+  return `translate(${c.x} ${c.y}) rotate(${tileAngle(id)}) translate(${id % 10 === 0 ? -CORNER / 2 : -CELL / 2} ${-CORNER / 2})`;
+}
+
 export const center = (r: Rect): Point => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 
 /** Punto donde se apoya la primera ficha de una casilla. */
@@ -61,18 +69,18 @@ export function tileAnchor(id: number): Point {
     case 'bottom':
       return { x: c.x, y: r.y + 70 };
     case 'top':
-      return { x: c.x, y: r.y + 92 };
+      return { x: c.x, y: r.y + 90 };
     case 'left':
-      return { x: r.x + 76, y: c.y + 17 };
+      return { x: r.x + 90, y: c.y };
     case 'right':
-      return { x: r.x + 84, y: c.y + 17 };
+      return { x: r.x + 70, y: c.y };
     case 'corner':
       return id === 0 || id === 20 ? { x: c.x, y: c.y + (id === 0 ? 14 : 4) } : c;
   }
 }
 
 /** Celda interior del Calabozo; los visitantes se quedan en la acera. */
-export const CELL_CENTER: Point = { x: 99, y: SIZE - CORNER + 80 };
+export const CELL_CENTER: Point = { x: 99, y: SIZE - CORNER + 66 };
 const VISITORS: readonly Point[] = [
   { x: 26, y: 1194 },
   { x: 62, y: 1194 },

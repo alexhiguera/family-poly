@@ -33,9 +33,23 @@ export function Game({ room }: { room: RoomView }) {
 
   // Cuando llega una decisión propia se vuelve a la pestaña donde se toma.
   const decision = mustAct && phase.name !== 'manage' ? game.phaseSeq : 0;
+  const answered = useRef(0);
   useEffect(() => {
-    if (decision) setTab('jugar');
+    // La misma decisión no vuelve a cambiar de pestaña: se puede construir antes de tirar.
+    if (!decision || decision === answered.current) return;
+    answered.current = decision;
+    setTab('jugar');
   }, [decision]);
+  /** Al construir se enseña el tablero, con el edificio recién puesto. */
+  const [built, setBuilt] = useState<number | null>(null);
+  const showBuilt = (tile: number) => {
+    setBuilt(tile);
+    setTab('mapa');
+  };
+  const choose = (next: Tab) => {
+    setBuilt(null);
+    setTab(next);
+  };
   useEffect(() => {
     scroller.current?.scrollTo(0, 0);
   }, [tab]);
@@ -56,17 +70,17 @@ export function Game({ room }: { room: RoomView }) {
         {tab === 'jugar' && (
           <>
             {offers > 0 && (
-              <button type="button" className="offer-alert" onClick={() => setTab('tratos')}>
+              <button type="button" className="offer-alert" onClick={() => choose('tratos')}>
                 <Icon name="swap" />{' '}
                 {offers === 1 ? 'Te han propuesto un trato' : `Te han propuesto ${offers} tratos`}
                 <Icon name="next" />
               </button>
             )}
-            <PlayTab go={setTab} />
+            <PlayTab go={choose} />
           </>
         )}
-        {tab === 'bienes' && <EstateTab />}
-        {tab === 'mapa' && <MapTab />}
+        {tab === 'bienes' && <EstateTab onBuilt={showBuilt} />}
+        {tab === 'mapa' && <MapTab built={built} onBuilt={showBuilt} />}
         {tab === 'tratos' && <TradesTab />}
         {tab === 'cuentas' && <LedgerTab />}
       </div>
@@ -76,7 +90,7 @@ export function Game({ room }: { room: RoomView }) {
             key={t.id}
             type="button"
             aria-current={tab === t.id ? 'page' : undefined}
-            onClick={() => setTab(t.id)}
+            onClick={() => choose(t.id)}
           >
             <Icon name={t.icon} size={25} />
             <span>{t.label}</span>

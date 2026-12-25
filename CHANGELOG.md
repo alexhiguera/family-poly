@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.2.0 — 25 de diciembre de 2026
+
+- Tablero 2D y 3D: las casillas de cada lado se leen desde fuera, como en un tablero de mesa.
+- Móvil: dados en 3D que se arrastran con el dedo y, al soltarlos, chocan y ruedan hasta el resultado de la tirada.
+- Móvil: las propiedades son cartas verticales.
+- Móvil: en la ficha de una casilla, desliza a izquierda o derecha para pasar a la siguiente o a la anterior.
+- Móvil: al construir se abre el mapa con la obra señalada, en vez de volver a los dados.
+
 ## 1.1.0 — 25 de diciembre de 2026
 
 - Bots: *Añadir bot* en la sala, para probar el juego con un solo móvil, completar la mesa o ver una partida sin móviles.

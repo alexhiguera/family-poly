@@ -13,6 +13,10 @@ sofá y poder manejarse con una mano.
 - **Fichas**: 16 figuras metálicas propias (animales, faro, tranvía, cohete, pamela…).
 - **Mazos**: trébol naranja para Suerte y tres amigos con txapela azul para La Cuadrilla.
 
+## Tablero
+
+Cada lado se lee desde fuera, como en un tablero físico: la franja de color y las casas quedan hacia el centro.
+
 ## Televisor
 
 - A la izquierda, jugadores con dinero y grupos; a la derecha, turno, decisión en curso e historial. El centro es del
@@ -23,6 +27,8 @@ sofá y poder manejarse con una mano.
 
 ## Móvil
 
+- Los dados se arrastran y se lanzan con el dedo; el botón hace lo mismo.
+- Las propiedades son cartas verticales y las casillas se pasan deslizando o con flechas.
 - Una decisión cada vez, con el botón principal abajo, al alcance del pulgar.
 - Toda acción cara muestra el saldo que quedará.
 - Funciona en vertical y horizontal, desde 320 px de ancho.

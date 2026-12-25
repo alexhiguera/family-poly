@@ -1,14 +1,13 @@
 # Pruebas
 
-Resultados del 25 de diciembre de 2026, versión 1.1.0. El recorrido del móvil, la auditoría de dependencias, el rendimiento
-y la revisión visual son de la 1.0.0.
+Resultados del 25 de diciembre de 2026, versión 1.2.0. La auditoría de dependencias y el rendimiento son de la 1.0.0.
 
 | Conjunto | Orden | Resultado |
 | --- | --- | --- |
 | Tipos y estilo | `npm run typecheck && npm run lint` | Sin errores |
 | Unitarias y simulaciones | `npm test` | 160 de 160 (unos 12 s) |
-| Partidas con navegador | `npm run test:e2e` | 14 de 14 (2,4 min) |
-| Recorrido completo del móvil | `npx tsx tests/movil-mando.ts` | Sin problemas |
+| Partidas con navegador | `npm run test:e2e` | 14 de 14 (1,8 min) |
+| Recorrido completo del móvil | `npx tsx tests/movil-mando.ts` | Sin problemas (1 min) |
 | Dependencias | `npm audit --omit=dev` | 0 vulnerabilidades |
 
 La primera vez, `npx playwright install chromium`.
@@ -28,6 +27,9 @@ La primera vez, `npx playwright install chromium`.
 
 En la batería el 3D se dibuja por software y consume mucha CPU. Ejecútala sola: en una pasada, compartiendo equipo con otra
 prueba 3D, *cambiar entre 3D y 2D* superó su tiempo límite. Repetida sin carga, pasó.
+
+El **recorrido del móvil** incluye arrastrar y lanzar los dados, comprobar que las caras coinciden con la tirada, deslizar entre
+casillas y acabar en el mapa al construir.
 
 ## Rendimiento medido
 
@@ -49,7 +51,7 @@ Partida larga de 64 rondas a velocidad máxima en 3D: memoria estable (34 → 37
 ## Revisión visual
 
 Capturas en [docs/evidencias](docs/evidencias). Televisor a 1366×768, 1080p, 1440p y 4K; móviles desde 320 px, en vertical y
-horizontal.
+horizontal. En la 1.2.0 se revisaron los dos tableros a 1080p con casas, hoteles e hipotecas en los cuatro lados.
 
 ## Red
 

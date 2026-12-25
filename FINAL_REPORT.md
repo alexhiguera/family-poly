@@ -20,7 +20,7 @@ televisor reales.
 - Tres momentos del día, cinco cámaras, cuatro calidades y ambiente navideño.
 - Tablero 2D ilustrado con las mismas animaciones.
 - Revisado a 1366×768, 1080p, 1440p y 4K, y en móviles emulados desde 320 px. Muestras:
-  [portada](docs/evidencias/tele/portada-navidad.webp), [partida 3D](docs/evidencias/tele/trato.webp),
+  [portada](docs/evidencias/tele/portada-navidad.webp), [partida 3D](docs/evidencias/tele/partida-3d-navidad.webp),
   [partida 2D](docs/evidencias/tele/partida-2d-navidad.webp), [victoria](docs/evidencias/tele/victoria-3d-navidad.webp),
   [móvil](docs/evidencias/movil).
 

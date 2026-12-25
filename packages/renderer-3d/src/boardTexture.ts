@@ -55,7 +55,10 @@ function range(a: number, b: number) {
   return Array.from({ length: b - a + 1 }, (_, i) => a + i);
 }
 
-/** Pinta las casillas en cuatro tiras. Todo el texto queda derecho visto desde la cámara principal. */
+/** El Calabozo se dibuja sin girar: su celda tiene que quedar en el cuadrante interior. */
+const angleOf = (id: number) => (id === 10 ? 0 : (Math.floor(id / 10) * Math.PI) / 2);
+
+/** Pinta las casillas en cuatro tiras. El pie de cada una mira hacia fuera, como en un tablero de mesa. */
 export async function paintBoard(pxPerUnit: number, anisotropy: number): Promise<Strip[]> {
   await Promise.all([
     document.fonts.load(`600 40px ${DISPLAY}`),
@@ -77,10 +80,13 @@ export async function paintBoard(pxPerUnit: number, anisotropy: number): Promise
     ctx.scale(pxPerUnit, pxPerUnit);
     ctx.translate(strip.w / 2 - strip.x, strip.d / 2 - strip.z);
     for (const id of strip.tiles) {
-      const { x, z, w, d } = tilePose(id);
+      const { x, z, corner } = tilePose(id);
+      const w = corner ? CORNER : 1;
       ctx.save();
-      ctx.translate(x - w / 2, z - d / 2);
-      paintTile(ctx, BOARD[id]!, w, d, art.get(id));
+      ctx.translate(x, z);
+      ctx.rotate(angleOf(id));
+      ctx.translate(-w / 2, -CORNER / 2);
+      paintTile(ctx, BOARD[id]!, w, CORNER, art.get(id));
       ctx.restore();
     }
     const texture = new CanvasTexture(canvas);
@@ -129,8 +135,8 @@ function fit(
   });
 }
 
+/** Casilla en vertical, con la franja arriba; quien llama la gira hacia su lado. */
 function paintTile(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageElement) {
-  const { side, corner } = tilePose(tile.id);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const bg = ctx.createLinearGradient(0, 0, 0, h);
@@ -138,93 +144,53 @@ function paintTile(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageEl
   bg.addColorStop(1, PAPER);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-  if (corner) paintCorner(ctx, tile, w, h, art);
+  if (tilePose(tile.id).corner) paintCorner(ctx, tile, w, h, art);
   else {
-    let box = { x: 0, y: 0, w, h };
+    let top = 0;
     if (tile.kind === 'street') {
-      const band = 0.34;
+      top = 0.34;
       ctx.fillStyle = GROUPS[tile.group].color;
-      const rect: Record<Side, [number, number, number, number]> = {
-        abajo: [0, 0, w, band],
-        arriba: [0, h - band, w, band],
-        izquierda: [w - band, 0, band, h],
-        derecha: [0, 0, band, h],
-      };
-      ctx.fillRect(...rect[side]);
-      const [bx, by, bw, bh] = rect[side];
-      const shine = ctx.createLinearGradient(bx, by, bw > bh ? bx : bx + bw, bw > bh ? by + bh : by);
+      ctx.fillRect(0, 0, w, top);
+      const shine = ctx.createLinearGradient(0, 0, 0, top);
       shine.addColorStop(0, 'rgba(255,255,255,0.22)');
       shine.addColorStop(1, 'rgba(0,0,0,0.08)');
       ctx.fillStyle = shine;
-      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillRect(0, 0, w, top);
       ctx.fillStyle = 'rgba(23,50,59,0.35)';
-      if (side === 'abajo') ctx.fillRect(0, band, w, 0.012);
-      if (side === 'arriba') ctx.fillRect(0, h - band - 0.012, w, 0.012);
-      if (side === 'izquierda') ctx.fillRect(w - band - 0.012, 0, 0.012, h);
-      if (side === 'derecha') ctx.fillRect(band, 0, 0.012, h);
-      box = {
-        abajo: { x: 0, y: band, w, h: h - band },
-        arriba: { x: 0, y: 0, w, h: h - band },
-        izquierda: { x: 0, y: 0, w: w - band, h },
-        derecha: { x: band, y: 0, w: w - band, h },
-      }[side];
+      ctx.fillRect(0, top, w, 0.012);
     }
-    const cx = box.x + box.w / 2;
-    const max = box.w * 0.9;
+    const cx = w / 2;
+    const max = w * 0.9;
     const price = tile.kind === 'tax' ? `Paga ${tile.amount} €` : 'price' in tile ? `${tile.price} €` : '';
-    const wide = box.w > box.h;
+    ctx.fillStyle = INK;
     if (tile.kind === 'card') {
-      const ch = wide ? 0.54 : 0.8;
+      fit(ctx, tile.name, cx, 0.3, max, 0.2, 2);
+      const ch = 0.8;
       const cw = (ch * 62) / 84;
-      const cy = box.y + (wide ? 0.61 : 0.92);
       for (const angle of [-0.2, 0.08]) {
         ctx.save();
-        ctx.translate(cx, cy);
+        ctx.translate(cx, 0.92);
         ctx.rotate(angle);
         if (art) ctx.drawImage(art, -cw / 2, -ch / 2, cw, ch);
         ctx.restore();
       }
-      ctx.fillStyle = INK;
-      fit(ctx, tile.name, cx, box.y + (wide ? 0.17 : 0.3), max, 0.2, wide ? 1 : 2);
     } else if (art) {
-      const size = wide ? 0.72 : 0.86;
-      ctx.fillStyle = INK;
-      fit(
-        ctx,
-        tile.name,
-        wide ? box.x + 0.5 : cx,
-        box.y + (wide ? 0.38 : 0.28),
-        wide ? 0.88 : max,
-        0.17,
-        wide ? 3 : 2,
-      );
-      ctx.drawImage(
-        art,
-        wide ? box.x + box.w - size - 0.03 : cx - size / 2,
-        box.y + (wide ? 0.12 : 0.47),
-        size,
-        size,
-      );
+      const size = 0.86;
+      fit(ctx, tile.name, cx, 0.28, max, 0.17, 2);
+      ctx.drawImage(art, cx - size / 2, 0.47, size, size);
       ctx.fillStyle = tile.kind === 'tax' ? '#b91c36' : '#2a6272';
       ctx.font = `800 0.155px ${TEXT}`;
-      ctx.fillText(price, wide ? box.x + 0.5 : cx, box.y + box.h - 0.14);
+      ctx.fillText(price, cx, h - 0.14);
     } else {
-      ctx.fillStyle = INK;
-      fit(ctx, tile.name, cx, box.y + box.h * (wide ? 0.38 : 0.4), max, wide ? 0.25 : 0.215, wide ? 2 : 3);
+      fit(ctx, tile.name, cx, top + (h - top) * 0.4, max, 0.215, 3);
       ctx.fillStyle = '#2a6272';
       ctx.font = `800 0.18px ${TEXT}`;
-      ctx.fillText(price, cx, box.y + box.h - 0.17);
+      ctx.fillText(price, cx, h - 0.17);
     }
   }
   ctx.strokeStyle = SEAM;
   ctx.lineWidth = 0.022;
   ctx.strokeRect(0.011, 0.011, w - 0.022, h - 0.022);
-}
-
-function _roundRect(ctx: C2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fill();
 }
 
 function paintCorner(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImageElement) {
@@ -264,18 +230,28 @@ function paintCorner(ctx: C2D, tile: Tile, w: number, h: number, art?: HTMLImage
       ctx.fillRect(0.42, 0, w - 0.42, h - 0.42);
       ctx.fillStyle = '#6d3b14';
       // Losas y rejas de la celda.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0.42, 0, w - 0.42, h - 0.42);
+      ctx.clip();
       ctx.strokeStyle = 'rgba(109,59,20,0.28)';
       ctx.lineWidth = 0.012;
-      for (let row = 0; row < 5; row++)
+      for (let row = 0; row < 7; row++)
         for (let col = 0; col < 4; col++) {
           const bw = (w - 0.42) / 3.5;
-          ctx.strokeRect(0.42 + (col - (row % 2) / 2) * bw, 0.3 + row * 0.18, bw, 0.18);
+          ctx.strokeRect(0.42 + (col - (row % 2) / 2) * bw, row * 0.18 - 0.02, bw, 0.18);
         }
+      ctx.restore();
       ctx.fillStyle = 'rgba(30,45,52,0.8)';
       for (let k = 0; k < 7; k++) ctx.fillRect(0.5 + k * 0.165, h - 0.56, 0.035, 0.14);
       ctx.fillRect(0.42, h - 0.45, w - 0.42, 0.03);
       ctx.fillStyle = '#6d3b14';
-      fit(ctx, 'EL CALABOZO', 0.42 + (w - 0.42) / 2, 0.16, 1.02, 0.18, 1, 700);
+      // El rótulo se lee desde la izquierda y el de las visitas, desde abajo.
+      ctx.save();
+      ctx.translate(0.55, (h - 0.42) / 2);
+      ctx.rotate(Math.PI / 2);
+      fit(ctx, 'EL CALABOZO', 0, 0, 1.06, 0.18, 1, 700);
+      ctx.restore();
       ctx.fillStyle = INK;
       ctx.font = `600 0.17px ${DISPLAY}`;
       ctx.fillText('Solo visitas', 0.95, h - 0.2);

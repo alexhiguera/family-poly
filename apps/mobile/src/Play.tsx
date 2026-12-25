@@ -24,7 +24,6 @@ import {
   Avatar,
   Button,
   DeedCard,
-  DicePair,
   describe,
   groupVars,
   Icon,
@@ -36,6 +35,7 @@ import {
   useStage,
 } from '@fp/ui';
 import { type CSSProperties, type ReactNode, useState } from 'react';
+import { DiceBoard } from './Dice3D.tsx';
 import { play } from './feedback.ts';
 import type { Tab } from './Game.tsx';
 import { type MyGame, useMyGame } from './useGame.ts';
@@ -67,21 +67,20 @@ function caption(e: GameEvent, game: PublicState, me: Player): string | null {
   return describe(e, game);
 }
 
-/** Dados, carta y pagos al ritmo de la tele; en reposo, dónde está cada cual. */
-function Scene({ game, me }: MyGame) {
+/** Dados, carta y pagos al ritmo de la tele; en reposo, dónde estoy. */
+function Scene({ game, me, free }: MyGame) {
   const current = useStage((s) => s.current);
   const e = current?.event;
-  const dice = game.turn.lastDice;
   const text = e ? caption(e, game, me) : null;
   const amount =
     e?.type === 'money' && e.reason !== 'inicio' && (e.to === me.id || e.from === me.id)
       ? { value: e.to === me.id ? e.amount : -e.amount, reason: e.reason }
       : null;
-
-  if (e?.type === 'cardDrawn') {
-    const card = cardAt(e.deck, e.card);
-    return (
-      <section className="scene" aria-live="polite">
+  const card = e?.type === 'cardDrawn' ? cardAt(e.deck, e.card) : null;
+  const canThrow = free && !me.bankrupt && game.phase.name === 'roll' && game.phase.actor === me.id;
+  return (
+    <section className={`scene ${card ? 'with-card' : ''}`} aria-live="polite">
+      {card && e?.type === 'cardDrawn' && (
         <article className={`drawn ${e.deck}`} key={e.n}>
           <small>
             <Icon name="card" /> {DECKS[e.deck].name} · {playerOf(game, e.player).name}
@@ -89,51 +88,29 @@ function Scene({ game, me }: MyGame) {
           <h2>{card.title}</h2>
           <p>{card.text}</p>
         </article>
-      </section>
-    );
-  }
-  const rolling = e?.type === 'diceRolled';
-  if (!e) return <Rest game={game} me={me} />;
-  const shownDice = rolling ? e.dice : dice;
-  return (
-    <section className="scene" aria-live="polite">
-      {amount ? (
-        <div className={`cash-pop ${amount.value > 0 ? 'in' : 'out'}`} key={e!.n}>
-          <strong>
-            {amount.value > 0 ? '+' : '−'}
-            {euros(Math.abs(amount.value))}
-          </strong>
-          <span>{REASONS[amount.reason]}</span>
-        </div>
-      ) : (
-        shownDice && (
-          <div className="dice-spot">
-            <DicePair
-              dice={shownDice}
-              rollMs={rolling ? current!.duration : undefined}
-              rollKey={rolling ? e.n : 0}
-            />
-          </div>
-        )
       )}
-      {text && <p className="caption">{text}</p>}
-    </section>
-  );
-}
-
-/** En reposo: dónde está mi ficha y la última tirada. */
-function Rest({ game, me }: { game: PublicState; me: Player }) {
-  const dice = game.turn.lastDice;
-  return (
-    <section className="scene resting">
-      <div className="spot" style={groupVars(me.position)}>
-        <Avatar player={me} size="var(--spot)" />
-        <p>
-          <small>{me.bankrupt ? 'Fuera de la partida' : game.timeUp ? 'Último turno' : 'Estás en'}</small>
-          {!me.bankrupt && <b>{tileAt(me.position).name}</b>}
-        </p>
-        {dice && <DicePair dice={dice} />}
+      <div className="scene-head">
+        {amount ? (
+          <div className={`cash-pop ${amount.value > 0 ? 'in' : 'out'}`} key={e!.n}>
+            <strong>
+              {amount.value > 0 ? '+' : '−'}
+              {euros(Math.abs(amount.value))}
+            </strong>
+            <span>{REASONS[amount.reason]}</span>
+          </div>
+        ) : text ? (
+          <p className="caption">{text}</p>
+        ) : (
+          <div className="spot" style={groupVars(me.position)}>
+            <Avatar player={me} size="var(--spot)" />
+            <p>
+              <small>{me.bankrupt ? 'Fuera de la partida' : game.timeUp ? 'Último turno' : 'Estás en'}</small>
+              {!me.bankrupt && <b>{tileAt(me.position).name}</b>}
+            </p>
+          </div>
+        )}
       </div>
+      <DiceBoard dice={game.turn.lastDice} canThrow={canThrow} />
     </section>
   );
 }

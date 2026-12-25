@@ -1,7 +1,7 @@
 # Progreso
 
-- **Estado**: versión 1.1.0 completa y publicada en el repositorio privado.
-- **Última tarea**: bots para probar el juego sin reunir a varias personas.
+- **Estado**: versión 1.2.0 completa y publicada en el repositorio privado.
+- **Última tarea**: tablero legible desde fuera, dados 3D en el móvil, cartas verticales y paso de casilla deslizando.
 - **Tarea actual**: ninguna.
 - **Pruebas**: 160 unitarias y 14 de navegador en verde ([TESTING.md](TESTING.md)).
 - **Bloqueos**: ninguno ([BLOCKERS.md](BLOCKERS.md)).

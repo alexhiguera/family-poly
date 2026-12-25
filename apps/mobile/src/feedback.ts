@@ -29,6 +29,22 @@ export function buzz(pattern: number | number[]) {
   if (useSettings.getState().vibration) navigator.vibrate?.(pattern);
 }
 
+/** Tirada propia sin dados 3D. */
+export function diceShake() {
+  sound('dadosAgitar', 0.6);
+  buzz([20, 60, 20, 60, 20, 80, 40]);
+}
+let lastHit = 0;
+/** Golpe de un dado: suena y vibra según su fuerza, sin repetirse demasiado. */
+export function diceHit(power: number) {
+  const now = performance.now();
+  if (now - lastHit < 45) return;
+  lastHit = now;
+  const strength = Math.min(1, power / 9);
+  sound('dadoRebote', 0.15 + strength * 0.6);
+  buzz(Math.round(6 + strength * 16));
+}
+
 export function startFeedback() {
   const unlock = () => void audio.unlock();
   for (const type of ['pointerup', 'touchend', 'keydown']) addEventListener(type, unlock, { passive: true });
@@ -47,11 +63,6 @@ export function startFeedback() {
         if (e.player !== me) return;
         sound('turno');
         buzz([60, 60, 120]);
-        return;
-      case 'diceRolled':
-        if (e.player !== me) return;
-        sound('dadosAgitar', 0.6);
-        buzz([20, 60, 20, 60, 20, 80, 40]);
         return;
       case 'money':
         if (e.reason === 'inicio') return;

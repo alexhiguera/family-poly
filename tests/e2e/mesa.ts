@@ -56,10 +56,25 @@ const NAMES = ['Ane', 'Beñat', 'Carla', 'Diego', 'Edurne', 'Fran'];
 const TOKENS = ['Zorro', 'Pulpo', 'Faro', 'Búho', 'Cohete', 'Ballena'];
 const PHONES = ['Pixel 7', 'iPhone 14', 'Galaxy S9+', 'iPhone SE', 'Pixel 5', 'iPhone 14 Pro Max'];
 
+function noWebGl() {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (
+    this: HTMLCanvasElement,
+    kind: string,
+    ...rest: never[]
+  ) {
+    return kind.startsWith('webgl')
+      ? null
+      : (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+  } as typeof original;
+}
+
 export class Table {
   readonly problems: string[] = [];
   /** Durante un corte provocado el navegador anota conexiones rechazadas. */
   cut = false;
+  /** Sin WebGL, ni en la tele ni en los móviles. */
+  flat = false;
   code = '';
   phones: Phone[] = [];
   constructor(
@@ -88,19 +103,10 @@ export class Table {
 
   async settings(values: { view: '2d' | '3d'; [k: string]: unknown }) {
     // Sin GPU, el fondo 3D del menú frena toda la batería: solo se dibuja en la prueba del 3D.
-    if (values.view === '2d')
-      await this.tv.addInitScript(() => {
-        const original = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function (
-          this: HTMLCanvasElement,
-          kind: string,
-          ...rest: never[]
-        ) {
-          return kind.startsWith('webgl')
-            ? null
-            : (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
-        } as typeof original;
-      });
+    if (values.view === '2d') {
+      this.flat = true;
+      await this.tv.addInitScript(noWebGl);
+    }
     await this.tv.addInitScript((v) => {
       if (!localStorage.getItem('fp:ajustes')) localStorage.setItem('fp:ajustes', JSON.stringify(v));
     }, values);
@@ -119,6 +125,7 @@ export class Table {
     const { defaultBrowserType: _, ...options } = devices[device]!;
     const context = await this.browser.newContext({ ...options, locale: 'es-ES' });
     const page = await context.newPage();
+    if (this.flat) await page.addInitScript(noWebGl);
     this.watch(page, name);
     return { name, page, context };
   }

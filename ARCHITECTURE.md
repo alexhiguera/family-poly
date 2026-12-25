@@ -28,6 +28,10 @@
 Las animaciones nunca bloquean el motor ni deciden nada: los dados 3D simulan una tirada física y después se orientan para
 que quede arriba el número del servidor.
 
+La tele y el móvil comparten esa física (`packages/renderer-3d/src/dicePhysics.ts`). En el móvil, `DiceTray.ts` la ejecuta en
+vivo mientras se arrastran los dados; al soltarlos pide la tirada y, cuando llega el resultado, reetiqueta las caras en pleno
+vuelo. Se carga aparte y, sin WebGL, se usan dados dibujados con CSS.
+
 ## Bots
 
 `apps/server/src/bot.ts` es una función pura: estado público → acción. La sala la consulta en su reloj, espera a que acaben las

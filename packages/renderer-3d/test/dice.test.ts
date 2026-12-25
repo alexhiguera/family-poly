@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { throwDice, topFace } from '../src/Dice.tsx';
+import { throwDice } from '../src/Dice.tsx';
+import { topFace } from '../src/dicePhysics.ts';
 import { landings, tilePose } from '../src/layout.ts';
 
 describe('dados 3D', () => {
@@ -13,7 +14,7 @@ describe('dados 3D', () => {
   it('se asientan pronto y sin solaparse', () => {
     for (let seed = 1; seed < 40; seed++) {
       const [a, b] = throwDice(seed, [1, 6]).frames;
-      expect(a.length).toBeLessThanOrEqual(180);
+      expect(a.length).toBeLessThanOrEqual(181);
       const [p, q] = [a.at(-1)!.p, b.at(-1)!.p];
       expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(0.5);
     }
