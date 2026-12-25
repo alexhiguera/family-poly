@@ -17,6 +17,9 @@ misma wifi.
 4. En el navegador que se abre: *Nueva partida* → elige la ciudad → *Crear la sala*. Tecla **F** para pantalla completa.
 5. Cada persona escanea el QR, escribe su nombre, elige ficha y pulsa *Listo*. Después, *¡Empezar!*
 
+**Tele con navegador propio.** Si el ordenador no está conectado a la tele, crea la sala en él, abre en la tele
+`http://<IP del ordenador>:4777`, escribe el código y pulsa *Ver el tablero*. La partida se dirige desde el ordenador.
+
 **Bots.** En la sala, *Añadir bot* sienta a un jugador que maneja el ordenador. Sirve para probar el juego con un solo móvil,
 para completar la mesa o para ver una partida entera sin ningún móvil (con dos bots o más).
 

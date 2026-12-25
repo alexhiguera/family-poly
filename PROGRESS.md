@@ -1,6 +1,6 @@
 # Progreso
 
-- **Estado**: versión 1.3.0 completa en `main`, sin publicar. `release/` sigue en la 1.2.0: falta `npm run package`.
+- **Estado**: versión 1.3.0 completa y publicada en el repositorio privado; paquete regenerado.
 - **Última tarea**: tableros de Nueva York y Londres, y selector de ciudad con miniaturas.
 - **Tarea actual**: ninguna.
 - **Pruebas**: 164 unitarias y 14 de navegador en verde ([TESTING.md](TESTING.md)).
