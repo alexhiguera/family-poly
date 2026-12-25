@@ -21,3 +21,4 @@ Pasos y detalles en [FINAL_REPORT.md](FINAL_REPORT.md).
 - [x] Lanzadores y paquete portátil
 - [x] Pruebas unitarias y de extremo a extremo
 - [x] Ambiente navideño
+- [x] Bots opcionales

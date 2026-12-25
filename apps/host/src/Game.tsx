@@ -230,8 +230,10 @@ function Toolbar({
 
 // ─── Turno ─────────────────────────────────────────────────────────────────
 
-function prompt(game: PublicState): string {
+function prompt(game: PublicState, bot: boolean): string {
   const p = game.phase.actor ? playerOf(game, game.phase.actor) : null;
+  if (p && bot)
+    return game.trades.some((t) => t.from === p.id) ? 'Espera respuesta a su oferta' : 'Está pensando…';
   switch (game.phase.name) {
     case 'roll':
       if (p?.inJail) return 'Paga, usa una carta o busca dobles';
@@ -261,7 +263,8 @@ function TurnPanel({ game, room }: { game: PublicState; room: RoomView }) {
   const rolling = current?.event.type === 'diceRolled' ? current : null;
   const limit = room.config.timeLimitMin;
   const left = limit ? limit * 60_000 - elapsed : null;
-  const online = room.seats.find((s) => s.id === p.id)?.connected;
+  const seat = room.seats.find((s) => s.id === p.id);
+  const online = seat?.connected;
   return (
     <section className="turn" style={tint(p)}>
       <p className="clock">
@@ -280,7 +283,7 @@ function TurnPanel({ game, room }: { game: PublicState; room: RoomView }) {
         <Avatar player={p} size="4rem" />
         <div>
           <h1>{p.name}</h1>
-          <p aria-live="polite">{busy ? ' ' : prompt(game)}</p>
+          <p aria-live="polite">{busy ? ' ' : prompt(game, seat?.bot ?? false)}</p>
         </div>
         {!busy && !game.auction && game.config.turnSeconds && (
           <TimerRing total={game.config.turnSeconds} size={64} />
@@ -697,14 +700,16 @@ function Phones({ room }: { room: RoomView }) {
           PIN.
         </p>
         <ul>
-          {room.seats.map((s) => (
-            <li key={s.id}>
-              <Avatar player={s} size="2.8rem" />
-              <b>{s.name}</b>
-              <small>{s.connected ? 'Conectado' : 'Sin conexión'}</small>
-              <code>{pins[s.id] ?? '····'}</code>
-            </li>
-          ))}
+          {room.seats
+            .filter((s) => !s.bot)
+            .map((s) => (
+              <li key={s.id}>
+                <Avatar player={s} size="2.8rem" />
+                <b>{s.name}</b>
+                <small>{s.connected ? 'Conectado' : 'Sin conexión'}</small>
+                <code>{pins[s.id] ?? '····'}</code>
+              </li>
+            ))}
         </ul>
       </div>
     </div>
@@ -714,14 +719,16 @@ function Phones({ room }: { room: RoomView }) {
 function Paused({ room }: { room: RoomView }) {
   const spectator = useNav((s) => s.spectator);
   const [phones, setPhones] = useState(false);
-  const online = room.seats.filter((s) => s.connected).length;
+  const people = room.seats.filter((s) => !s.bot);
+  const online = people.filter((s) => s.connected).length;
   return (
     <div className="pause-veil">
       <section>
         <Icon name="pause" size="4rem" />
         <h1>Partida en pausa</h1>
         <p>
-          Todo está guardado. {online} de {room.seats.length} móviles conectados.
+          Todo está guardado.
+          {people.length > 0 && ` ${online} de ${people.length} móviles conectados.`}
         </p>
         <span className="faces">
           {room.seats.map((s) => (

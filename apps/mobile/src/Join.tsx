@@ -99,15 +99,17 @@ export function Join() {
             <h1>La partida ya ha empezado</h1>
             <p>Si juegas en ella desde otro móvil, elige quién eres para recuperar tu sitio.</p>
             <ul className="seat-list">
-              {step.peek.seats.map((s) => (
-                <li key={s.id}>
-                  <button type="button" onClick={() => setStep({ at: 'pin', peek: step.peek, seat: s.id })}>
-                    <Avatar player={s} size={48} />
-                    <b>{s.name}</b>
-                    <small>{s.connected ? 'Conectado' : 'Sin conexión'}</small>
-                  </button>
-                </li>
-              ))}
+              {step.peek.seats
+                .filter((s) => !s.bot)
+                .map((s) => (
+                  <li key={s.id}>
+                    <button type="button" onClick={() => setStep({ at: 'pin', peek: step.peek, seat: s.id })}>
+                      <Avatar player={s} size={48} />
+                      <b>{s.name}</b>
+                      <small>{s.connected ? 'Conectado' : 'Sin conexión'}</small>
+                    </button>
+                  </li>
+                ))}
             </ul>
             {back({ at: 'code' })}
           </div>

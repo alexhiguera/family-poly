@@ -1,7 +1,8 @@
 # AGENTS.md — instrucciones permanentes de Family Poly
 
 Juego de mesa inmobiliario ambientado en Bilbao, para 2-6 personas en red local. El televisor (host) muestra
-el tablero 2D/3D y los móviles son los mandos. Todo en español de España. Sin bots, sin nube, sin CDN.
+el tablero 2D/3D y los móviles son los mandos. Todo en español de España. Sin nube ni CDN. Hay bots
+opcionales (`apps/server/src/bot.ts`) para probar o completar mesa: solo ven el estado público y pasan por las mismas reglas.
 
 ## Al reanudar una sesión
 

@@ -14,6 +14,7 @@ import {
   type SystemAction,
 } from '@fp/game-engine';
 import {
+  BOT_NAMES,
   COLOR_IDS,
   type Credentials,
   configSchema,
@@ -29,6 +30,7 @@ import {
   TOKEN_IDS,
 } from '@fp/shared';
 import { z } from 'zod';
+import { botAction } from './bot.ts';
 import { gameStateSchema } from './stateSchema.ts';
 import type { Store } from './store.ts';
 
@@ -53,6 +55,7 @@ const seatSchema = z.object({
   pin: z.string().regex(/^\d{4}$/),
   /** SHA-256 de los secretos de los dispositivos autorizados. */
   secrets: z.array(z.string().max(64)).max(8),
+  bot: z.boolean().default(false),
 });
 type Seat = z.infer<typeof seatSchema>;
 
@@ -77,6 +80,8 @@ const RECENT_LIMIT = 120;
 const AUTOSAVE_MS = 15_000;
 const IDLE_PAUSE_MS = 12_000;
 const RECONNECT_GRACE_MS = 45_000;
+/** Pausa antes de cada jugada de un bot, para que se pueda seguir. */
+const BOT_THINK_MS = 900;
 const EXPORT_FORMAT = 'family-poly';
 
 const hash = (secret: string) => createHash('sha256').update(secret).digest('hex');
@@ -126,6 +131,10 @@ export interface RoomHooks {
 /** Una partida viva: asientos, conexiones, temporizadores y persistencia. Es la única que modifica el estado. */
 export class Room {
   private readonly connections = new Map<string, number>();
+  /** Pantallas que están mirando la partida. */
+  screens = 0;
+  /** Momento en el que terminan las animaciones y los bots pueden pensar. */
+  private settledAt: number;
   private deadline: number | null = null;
   private lastTick: number;
   private lastSave: number;
@@ -142,6 +151,7 @@ export class Room {
     this.rng = hooks.rng ?? secureRng;
     this.lastTick = this.now();
     this.lastSave = this.now();
+    this.settledAt = this.now();
     this.resetDeadline([]);
   }
 
@@ -180,13 +190,14 @@ export class Room {
       paused: data.paused,
       config: data.config,
       speed: data.speed,
-      seats: data.seats.map(({ id, name, token, color, ready }) => ({
+      seats: data.seats.map(({ id, name, token, color, ready, bot }) => ({
         id,
         name,
         token,
         color,
         ready,
-        connected: this.isConnected(id),
+        bot,
+        connected: bot || this.isConnected(id),
       })),
       game: data.game ? publicState(data.game) : null,
       elapsedMs: Math.round(data.elapsedMs),
@@ -195,7 +206,7 @@ export class Room {
   }
 
   pins(): Record<string, string> {
-    return Object.fromEntries(this.data.seats.map((s) => [s.id, s.pin]));
+    return Object.fromEntries(this.data.seats.filter((s) => !s.bot).map((s) => [s.id, s.pin]));
   }
 
   private summary(): GameSummary {
@@ -276,22 +287,36 @@ export class Room {
     return { gameId: this.data.id, playerId: seat.id, secret, pin: seat.pin };
   }
 
-  join(name: string): Credentials {
+  private addSeat(name: string, bot: boolean): Seat {
     this.requireLobby();
-    if (this.data.seats.length >= MAX_PLAYERS)
-      throw new RequestError('forbidden', 'La partida está completa.');
+    const { seats } = this.data;
+    if (seats.length >= MAX_PLAYERS) throw new RequestError('forbidden', 'La partida está completa.');
     this.assertNameFree(name);
-    const color = COLOR_IDS.find((c) => !this.data.seats.some((s) => s.color === c))!;
+    const tokens = TOKEN_IDS.filter((t) => !seats.some((s) => s.token === t));
     const seat: Seat = {
       id: randomUUID(),
       name,
-      token: null,
-      color,
-      ready: false,
+      token: bot ? tokens[this.rng.int(tokens.length)]! : null,
+      color: COLOR_IDS.find((c) => !seats.some((s) => s.color === c))!,
+      ready: bot,
       pin: newPin(),
       secrets: [],
+      bot,
     };
-    this.data.seats.push(seat);
+    seats.push(seat);
+    return seat;
+  }
+
+  /** Sienta a un jugador que maneja el propio servidor. */
+  addBot() {
+    const name = BOT_NAMES.find((n) => !this.data.seats.some((s) => s.name === n));
+    this.addSeat(name ?? 'Bot', true);
+    this.save();
+    this.changed();
+  }
+
+  join(name: string): Credentials {
+    const seat = this.addSeat(name, false);
     const credentials = this.grant(seat);
     this.save();
     this.changed();
@@ -309,7 +334,7 @@ export class Room {
   /** Recupera un asiento desde otro móvil con el PIN. */
   claim(playerId: string, pin: string): Credentials {
     const seat = this.seat(playerId);
-    if (seat.pin !== pin) throw new RequestError('forbidden', 'El PIN no es correcto.');
+    if (seat.bot || seat.pin !== pin) throw new RequestError('forbidden', 'El PIN no es correcto.');
     const credentials = this.grant(seat);
     this.save();
     return credentials;
@@ -373,6 +398,7 @@ export class Room {
     this.data.status = 'playing';
     this.data.elapsedMs = 0;
     this.lastTick = this.now();
+    this.settle(events);
     this.resetDeadline(events);
     this.save(undefined, true);
     this.changed(events);
@@ -430,9 +456,42 @@ export class Room {
       Object.assign(this.data, previous);
       throw e;
     }
+    this.settle(events);
     if (state.phaseSeq !== previous.game.phaseSeq || events.some((e) => e.type === 'bid'))
       this.resetDeadline(events);
     this.changed(events);
+  }
+
+  private settle(events: GameEvent[]) {
+    this.settledAt = Math.max(this.settledAt, this.now()) + eventsDuration(events, this.data.speed);
+  }
+
+  /** Juega el primer bot que tenga algo que decidir; como mucho una acción cada vez. */
+  private playBots(now: number) {
+    const { game, seats, speed } = this.data;
+    if (!game || now < this.settledAt + BOT_THINK_MS / speed) return;
+    for (const { id, bot } of seats) {
+      const action = bot ? botAction(game, id, this.rng, now - this.settledAt) : null;
+      if (!action) continue;
+      try {
+        this.commit(() => applyAction(game, id, action, this.rng), id, action);
+      } catch (e) {
+        if (!(e instanceof RequestError)) throw e;
+        // No debería ocurrir; si ocurre, la partida sigue como si se le hubiera agotado el tiempo.
+        console.error(`[bots] ${this.data.id}: ${action.type} no es válida:`, e.message);
+        this.settledAt = now + 5000;
+        if (game.phase.actor === id) this.system({ type: 'timeout' });
+      }
+      return;
+    }
+  }
+
+  /** Si queda alguien en juego con móvil, la partida lo espera; si solo quedan bots, basta con una pantalla. */
+  private abandoned(): boolean {
+    if (this.connections.size > 0) return false;
+    const { seats, game } = this.data;
+    const people = seats.some((s) => !s.bot && !game?.players.find((p) => p.id === s.id)?.bankrupt);
+    return people || this.screens === 0;
   }
 
   private resetDeadline(events: GameEvent[]) {
@@ -451,6 +510,7 @@ export class Room {
     this.data.paused = paused;
     this.lastTick = this.now();
     this.idleSince = null;
+    this.settledAt = this.now();
     if (!paused) this.resetDeadline([]);
     this.save();
     this.changed();
@@ -464,7 +524,7 @@ export class Room {
     const { data } = this;
     if (data.status !== 'playing' || data.paused || !data.game) return;
 
-    if (this.connections.size === 0) {
+    if (this.abandoned()) {
       this.idleSince ??= now;
       if (now - this.idleSince > IDLE_PAUSE_MS) return this.setPaused(true);
     } else this.idleSince = null;
@@ -478,6 +538,7 @@ export class Room {
       return this.system({ type: 'timeUp' });
     if (this.deadline !== null && now >= this.deadline)
       return this.system({ type: data.game.phase.name === 'auction' ? 'closeAuction' : 'timeout' });
+    this.playBots(now);
     if (now - this.lastSave > AUTOSAVE_MS) this.save();
   }
 

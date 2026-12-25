@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!assets/models", "!references"]
+    "includes": ["**", "!**/*.md", "!assets/models", "!references"]
   },
   "formatter": {
     "indentStyle": "space",

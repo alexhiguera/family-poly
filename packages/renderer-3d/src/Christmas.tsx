@@ -105,7 +105,9 @@ function Bulbs({ spots, material }: { spots: number[][]; material: (m: MeshBasic
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = new Matrix4();
-    spots.forEach(([x, z], i) => ref.current!.setMatrixAt(i, m.makeTranslation(x!, 0.055, z!)));
+    spots.forEach(([x, z], i) => {
+      ref.current!.setMatrixAt(i, m.makeTranslation(x!, 0.055, z!));
+    });
     ref.current!.instanceMatrix.needsUpdate = true;
     ref.current!.computeBoundingSphere();
   }, [spots]);

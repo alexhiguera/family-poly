@@ -35,5 +35,13 @@ export const COLOR_IDS = PLAYER_COLORS.map((c) => c.id) as [ColorId, ...ColorId[
 
 export const tokenName = (id: string): string => TOKENS.find((t) => t.id === id)?.name ?? id;
 export const colorHex = (id: string): string => PLAYER_COLORS.find((c) => c.id === id)?.hex ?? '#888888';
+export const BOT_NAMES = [
+  'Bot Patxi',
+  'Bot Miren',
+  'Bot Josu',
+  'Bot Nerea',
+  'Bot Iker',
+  'Bot Amaia',
+] as const;
 export const MAX_PLAYERS = 6;
 export const MIN_PLAYERS = 2;

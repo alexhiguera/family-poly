@@ -92,6 +92,7 @@ export async function startServer(options: ServerOptions) {
     session.room = null;
     session.playerId = null;
     if (room && playerId) room.disconnect(playerId);
+    else if (room) room.screens--;
   }
 
   function enter(socket: Socket, session: Session, room: Room, playerId: string | null) {
@@ -100,6 +101,7 @@ export async function startServer(options: ServerOptions) {
       session.room = room;
       session.playerId = playerId;
       if (playerId) room.connect(playerId);
+      else room.screens++;
     }
     socket.emit('sync', message(room, [], session.isHost && !playerId));
   }
@@ -162,6 +164,10 @@ export async function startServer(options: ServerOptions) {
     },
     'host:start': (_data, session) => {
       needRoom(session).start();
+      return null;
+    },
+    'host:bot': (_data, session) => {
+      needRoom(session).addBot();
       return null;
     },
     'host:kick': ({ playerId }, session) => {

@@ -136,9 +136,16 @@ export class Table {
     await expect(this.tv.locator('.seats .ready')).toHaveCount(n);
   }
 
-  async begin() {
+  async bots(n: number) {
+    for (let i = 1; i <= n; i++) {
+      await this.tv.getByRole('button', { name: 'Añadir bot' }).click();
+      await expect(this.tv.getByText('Juega el ordenador')).toHaveCount(i);
+    }
+  }
+
+  async begin(players = this.phones.length) {
     await this.tv.getByRole('button', { name: '¡Empezar!' }).click();
-    await expect(this.tv.locator('.player')).toHaveCount(this.phones.length);
+    await expect(this.tv.locator('.player')).toHaveCount(players);
     // Animaciones a la máxima velocidad: ×1 → ×1,5 → ×2,5.
     const speed = this.tv.getByRole('button', { name: /Velocidad/ });
     await speed.click();

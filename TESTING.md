@@ -1,12 +1,13 @@
 # Pruebas
 
-Resultados del 24 de diciembre de 2026, versión 1.0.0.
+Resultados del 25 de diciembre de 2026, versión 1.1.0. El recorrido del móvil, la auditoría de dependencias, el rendimiento
+y la revisión visual son de la 1.0.0.
 
 | Conjunto | Orden | Resultado |
 | --- | --- | --- |
 | Tipos y estilo | `npm run typecheck && npm run lint` | Sin errores |
-| Unitarias y simulaciones | `npm test` | 148 de 148 (unos 10 s) |
-| Partidas con navegador | `npm run test:e2e` | 12 de 12 (1,4 min) |
+| Unitarias y simulaciones | `npm test` | 160 de 160 (unos 12 s) |
+| Partidas con navegador | `npm run test:e2e` | 14 de 14 (2,4 min) |
 | Recorrido completo del móvil | `npx tsx tests/movil-mando.ts` | Sin problemas |
 | Dependencias | `npm audit --omit=dev` | 0 vulnerabilidades |
 
@@ -18,9 +19,11 @@ La primera vez, `npx playwright install chromium`.
   invariantes de dinero, edificios y dueños comprobados en cada paso.
 - **Servidor**: turnos ajenos, mensajes repetidos o atrasados, pulsaciones simultáneas, límites, reconexión, PIN, reinicio a
   mitad de turno, base de datos dañada, exportar e importar.
+- **Bots**: 26 partidas completas con 2 a 6 bots, sin ninguna jugada rechazada por el motor; tratos, pausa y permisos.
 - **Pantalla**: aplicar los eventos uno a uno lleva al mismo estado que el motor, en partidas completas.
 - **Navegador**: partidas con 2, 3, 4, 5 y 6 móviles emulados a la vez (Android y iPhone) usando la interfaz real; recarga y
-  pérdida de red, cambio de móvil con PIN, corte del servidor, guardar y continuar, segunda pantalla, 3D ↔ 2D y victoria.
+  pérdida de red, cambio de móvil con PIN, corte del servidor, guardar y continuar, segunda pantalla, 3D ↔ 2D, victoria, un móvil
+  con bots y la tele sola con bots.
   Cada prueba falla si hay un error en consola o una petición fuera del servidor local.
 
 En la batería el 3D se dibuja por software y consume mucha CPU. Ejecútala sola: en una pasada, compartiendo equipo con otra

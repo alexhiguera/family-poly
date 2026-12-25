@@ -122,7 +122,7 @@ export function Lobby({ room }: { room: RoomView }) {
                 <Avatar player={s} size={40} />
                 <b>{s.name}</b>
                 <span className={s.ready ? 'ok' : ''}>
-                  {!s.connected ? 'Sin conexión' : s.ready ? 'Listo' : 'Eligiendo'}
+                  {s.bot ? 'Ordenador' : !s.connected ? 'Sin conexión' : s.ready ? 'Listo' : 'Eligiendo'}
                 </span>
               </li>
             ))}

@@ -9,7 +9,7 @@ quebrado. En la **partida rápida** gana quien tenga más patrimonio al acabar e
 
 ## Preparación
 
-Entre 2 y 6 personas. Todas salen de la Salida con el dinero acordado (1.500 € si no se cambia). El orden de turno se
+Entre 2 y 6 jugadores; los que falten pueden ser bots, que siguen estas mismas reglas. Todos salen de la Salida con el dinero acordado (1.500 € si no se cambia). El orden de turno se
 sortea.
 
 ## Tu turno

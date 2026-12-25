@@ -28,13 +28,20 @@
 Las animaciones nunca bloquean el motor ni deciden nada: los dados 3D simulan una tirada física y después se orientan para
 que quede arriba el número del servidor.
 
+## Bots
+
+`apps/server/src/bot.ts` es una función pura: estado público → acción. La sala la consulta en su reloj, espera a que acaben las
+animaciones más 0,9 s y aplica la jugada con `applyAction`, como la de un móvil. Los bots compran, pujan, construyen,
+deshipotecan, responden a tratos y ofrecen dinero por la calle que les falta (esperan 20 s la respuesta). Su asiento no tiene
+PIN ni se puede reclamar.
+
 ## Conexión y sesiones
 
 - Cada asiento tiene un secreto en su móvil y un PIN de 4 cifras visible en la tele, con límite de 8 intentos por minuto.
 - Al reconectar se envía el estado completo; no se reconstruyen mensajes perdidos.
 - El control de la partida (crear, pausar, expulsar, borrar) solo se acepta desde el propio equipo o con su clave.
 - Se rechazan conexiones de otras webs y se limita la frecuencia de mensajes.
-- 12 segundos sin ningún móvil conectado pausan la partida. Al cargarla del disco también queda en pausa.
+- 12 segundos sin ningún móvil conectado pausan la partida. Si en juego solo quedan bots, basta con una pantalla abierta. Al cargarla del disco también queda en pausa.
 
 ## Guardado
 

@@ -86,6 +86,7 @@ export const requests = {
   'host:import': z.strictObject({ data: z.string().max(3_000_000) }),
   'host:config': z.strictObject({ config: configSchema }),
   'host:start': none,
+  'host:bot': none,
   'host:kick': z.strictObject({ playerId: id }),
   'host:skip': none,
   'host:speed': z.strictObject({ speed }),
@@ -145,6 +146,7 @@ export interface Responses {
   'host:import': { gameId: string };
   'host:config': null;
   'host:start': null;
+  'host:bot': null;
   'host:kick': null;
   'host:skip': null;
   'host:speed': null;
@@ -171,6 +173,8 @@ export interface SeatView {
   token: string | null;
   color: string;
   ready: boolean;
+  /** Lo juega el servidor: no tiene móvil ni PIN. */
+  bot: boolean;
   connected: boolean;
 }
 

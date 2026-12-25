@@ -1,9 +1,9 @@
 # Progreso
 
-- **Estado**: versión 1.0.0 completa y publicada en el repositorio privado.
-- **Última tarea**: validación final, ambiente navideño y documentación.
+- **Estado**: versión 1.1.0 completa y publicada en el repositorio privado.
+- **Última tarea**: bots para probar el juego sin reunir a varias personas.
 - **Tarea actual**: ninguna.
-- **Pruebas**: 148 unitarias y 12 de navegador en verde ([TESTING.md](TESTING.md)).
+- **Pruebas**: 160 unitarias y 14 de navegador en verde ([TESTING.md](TESTING.md)).
 - **Bloqueos**: ninguno ([BLOCKERS.md](BLOCKERS.md)).
 - **Último commit**: `git log -1`.
 

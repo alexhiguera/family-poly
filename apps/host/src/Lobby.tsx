@@ -52,13 +52,15 @@ export function Lobby({ room }: { room: RoomView }) {
               <span>
                 <b>{s.name}</b>
                 <small>
-                  {!s.connected
-                    ? 'Sin conexión'
-                    : s.ready
-                      ? '¡Listo!'
-                      : s.token
-                        ? 'Casi listo…'
-                        : 'Eligiendo ficha…'}
+                  {s.bot
+                    ? 'Juega el ordenador'
+                    : !s.connected
+                      ? 'Sin conexión'
+                      : s.ready
+                        ? '¡Listo!'
+                        : s.token
+                          ? 'Casi listo…'
+                          : 'Eligiendo ficha…'}
                 </small>
               </span>
               {s.ready && <Icon name="check" size="1.8rem" />}
@@ -78,6 +80,11 @@ export function Lobby({ room }: { room: RoomView }) {
             <li key={`libre-${i}`} className="free">
               <i />
               <span>Sitio libre</span>
+              {i === 0 && !spectator && (
+                <Button size="sm" icon="plus" onClick={() => void attempt(() => request('host:bot', {}))}>
+                  Añadir bot
+                </Button>
+              )}
             </li>
           ))}
         </ul>

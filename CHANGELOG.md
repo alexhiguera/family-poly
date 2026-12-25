@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.1.0 — 25 de diciembre de 2026
+
+- Bots: *Añadir bot* en la sala, para probar el juego con un solo móvil, completar la mesa o ver una partida sin móviles.
+
 ## 1.0.0 — 24 de diciembre de 2026
 
 Primera versión completa.
